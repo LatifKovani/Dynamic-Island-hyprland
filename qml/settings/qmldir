@@ -1,0 +1,23 @@
+singleton SettingsTheme 1.0 SettingsTheme.qml
+singleton UiSettings 1.0 UiSettings.qml
+SettingsChipList 1.0 SettingsChipList.qml
+SettingsColorRow 1.0 SettingsColorRow.qml
+SettingsGroup 1.0 SettingsGroup.qml
+SettingsLayoutPreview 1.0 SettingsLayoutPreview.qml
+SettingsPage 1.0 SettingsPage.qml
+SettingsPageAppearance 1.0 SettingsPageAppearance.qml
+SettingsPageBar 1.0 SettingsPageBar.qml
+SettingsPageClock 1.0 SettingsPageClock.qml
+SettingsPageControlCenter 1.0 SettingsPageControlCenter.qml
+SettingsPageLauncher 1.0 SettingsPageLauncher.qml
+SettingsPageLockScreen 1.0 SettingsPageLockScreen.qml
+SettingsPageMotion 1.0 SettingsPageMotion.qml
+SettingsPageNotifications 1.0 SettingsPageNotifications.qml
+SettingsPagePlaceholder 1.0 SettingsPagePlaceholder.qml
+SettingsPageSystem 1.0 SettingsPageSystem.qml
+SettingsRow 1.0 SettingsRow.qml
+SettingsSectionList 1.0 SettingsSectionList.qml
+SettingsSegmented 1.0 SettingsSegmented.qml
+SettingsSlider 1.0 SettingsSlider.qml
+SettingsSwitch 1.0 SettingsSwitch.qml
+SettingsWindow 1.0 SettingsWindow.qml

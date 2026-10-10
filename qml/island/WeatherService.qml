@@ -6,7 +6,7 @@ import IslandBackend
 Item {
     id: root
 
-    // Fed from shell.qml (UiSettings is only visible to files in the project root).
+    // Fed from shell.qml so this reusable service stays independent of settings storage.
     property bool weatherEnabled: true
     property string location: ""
     property string units: "metric"

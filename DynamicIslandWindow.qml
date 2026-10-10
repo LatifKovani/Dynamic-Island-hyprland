@@ -8,6 +8,7 @@ import "qml/common"
 import "qml/controlcenter"
 import "qml/connectivity"
 import "qml/island"
+import "qml/settings"
 import "qml/workspace"
 
 PanelWindow {
