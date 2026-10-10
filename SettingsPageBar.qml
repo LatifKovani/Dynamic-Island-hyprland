@@ -72,6 +72,16 @@ SettingsPage {
             }
         }
         SettingsSlider {
+            title: "Hover open delay"
+            description: "The pill and both circles bounce first, then open after this long"
+            from: 0
+            to: 3000
+            stepSize: 100
+            unit: "ms"
+            value: UiSettings.hoverOpenDelay
+            onMoved: v => UiSettings.hoverOpenDelay = v
+        }
+        SettingsSlider {
             title: "Calendar / player close delay"
             description: "How long they stay after the pointer leaves"
             from: 0
