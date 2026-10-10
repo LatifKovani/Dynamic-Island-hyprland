@@ -28,6 +28,7 @@ Singleton {
     property alias hoverCloseDelay: store.hoverCloseDelay
     property alias controlCenterCloseDelay: store.controlCenterCloseDelay
     property alias statusHoverOpenDelay: store.statusHoverOpenDelay
+    property alias hoverOpenDelay: store.hoverOpenDelay
 
     // ---- Clock & Date ----
     property alias clock24h: store.clock24h
@@ -84,6 +85,12 @@ Singleton {
     property alias cardFadeIn: store.cardFadeIn
     property alias cardFadeOut: store.cardFadeOut
     property alias circleFade: store.circleFade
+    property alias circleHoverDrop: store.circleHoverDrop
+    property alias circleHoverShift: store.circleHoverShift
+    property alias pillHoverDrop: store.pillHoverDrop
+    property alias pillHoverScale: store.pillHoverScale
+    property alias circleRecedeShift: store.circleRecedeShift
+    property alias circleRecedeScale: store.circleRecedeScale
 
     function resetBarAndIsland() {
         store.restWidth = 124;
@@ -98,6 +105,7 @@ Singleton {
         store.hoverCloseDelay = 400;
         store.controlCenterCloseDelay = 1000;
         store.statusHoverOpenDelay = 120;
+        store.hoverOpenDelay = 1000;
     }
 
     function resetClockAndDate() {
@@ -163,6 +171,12 @@ Singleton {
         store.cardFadeIn = 110;
         store.cardFadeOut = 180;
         store.circleFade = 220;
+        store.circleHoverDrop = 4;
+        store.circleHoverShift = 3;
+        store.pillHoverDrop = 4;
+        store.pillHoverScale = 1.04;
+        store.circleRecedeShift = 6;
+        store.circleRecedeScale = 0.88;
     }
 
     FileView {
@@ -193,6 +207,7 @@ Singleton {
             property int hoverCloseDelay: 400
             property int controlCenterCloseDelay: 1000
             property int statusHoverOpenDelay: 120
+            property int hoverOpenDelay: 1000
 
             property bool clock24h: true
             property int calendarDays: 5
@@ -240,6 +255,12 @@ Singleton {
             property int cardFadeIn: 110
             property int cardFadeOut: 180
             property int circleFade: 220
+            property real circleHoverDrop: 4
+            property real circleHoverShift: 3
+            property real pillHoverDrop: 4
+            property real pillHoverScale: 1.04
+            property real circleRecedeShift: 6
+            property real circleRecedeScale: 0.88
         }
     }
 }

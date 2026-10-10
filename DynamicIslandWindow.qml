@@ -56,14 +56,14 @@ PanelWindow {
             x: Math.floor(mainCapsule.x)
             y: Math.floor(mainCapsule.y)
             width: Math.ceil(mainCapsule.width)
-            height: Math.ceil(mainCapsule.height)
+            height: Math.ceil(mainCapsule.height + UiSettings.pillHoverDrop)
         }
         Region {
             intersection: Intersection.Combine
             x: Math.floor(statusCircle.x)
             y: Math.floor(statusCircle.y)
-            width: statusCircle.visible ? Math.ceil(statusCircle.width) : 0
-            height: statusCircle.visible ? Math.ceil(statusCircle.height) : 0
+            width: statusCircle.visible ? Math.ceil(statusCircle.width + UiSettings.circleHoverShift) : 0
+            height: statusCircle.visible ? Math.ceil(statusCircle.height + UiSettings.circleHoverDrop) : 0
         }
         Region {
             intersection: Intersection.Combine
@@ -74,10 +74,10 @@ PanelWindow {
         }
         Region {
             intersection: Intersection.Combine
-            x: Math.floor(albumCircle.x)
+            x: Math.floor(albumCircle.x - UiSettings.circleHoverShift)
             y: Math.floor(albumCircle.y)
-            width: albumCircle.visible ? Math.ceil(albumCircle.width) : 0
-            height: albumCircle.visible ? Math.ceil(albumCircle.height) : 0
+            width: albumCircle.visible ? Math.ceil(albumCircle.width + UiSettings.circleHoverShift) : 0
+            height: albumCircle.visible ? Math.ceil(albumCircle.height + UiSettings.circleHoverDrop) : 0
         }
         Region {
             intersection: Intersection.Combine
@@ -436,7 +436,11 @@ PanelWindow {
         property bool controlCenterOpenedByHover: false
         readonly property int hoverCloseDelay: UiSettings.hoverCloseDelay
         readonly property int controlCenterCloseDelay: UiSettings.controlCenterCloseDelay
-        readonly property int statusHoverOpenDelay: UiSettings.statusHoverOpenDelay
+        readonly property int statusHoverOpenDelay: UiSettings.hoverOpenDelay
+        // true while the pointer is on the pill and the calendar is about to open (drives the pill bounce)
+        // pointer on the pill while it is at rest or showing the calendar (circles step back)
+        readonly property bool pillHovered: !root.overviewVisible && UiSettings.hoverCalendar && (islandState === "normal" || islandState === "custom" || islandState === "calendar") && pillLive()
+        readonly property bool pillHoverPending: !root.overviewVisible && UiSettings.hoverCalendar && (islandState === "normal" || islandState === "custom") && pillLive()
         readonly property real circleSize: UiSettings.circleSize
         readonly property color pillBase: UiSettings.pillColor
         readonly property color pillFill: Qt.rgba(pillBase.r, pillBase.g, pillBase.b, UiSettings.pillOpacity / 100)
@@ -1146,8 +1150,9 @@ PanelWindow {
 
         // ---- hover groups (independent of each other) ----
         //  pill            -> calendar only
-        //  album circle / player card -> player card only (opened by click)
-        //  status circle   -> control center (opened by click)
+        //  album circle / player card -> player card only
+        //  status circle   -> control center
+        // All three bounce as soon as they are hovered and open after UiSettings.hoverOpenDelay.
         // Decisions read the live hover state of the items, never a cached copy.
         function pillLive() {
             return capsuleMouseArea.containsMouse || capsuleHoverHandler.hovered;
@@ -1167,10 +1172,17 @@ PanelWindow {
             if (pillLive()) {
                 calendarCloseTimer.stop();
                 hoverCloseTimer.stop();
-                if (UiSettings.hoverCalendar && (islandState === "normal" || islandState === "custom"))
-                    showCalendarCapsule();
+                if (pillHoverPending) {
+                    if (!pillHoverOpenTimer.running)
+                        pillHoverOpenTimer.start();
+                } else {
+                    pillHoverOpenTimer.stop();
+                }
             } else if (islandState === "calendar") {
+                pillHoverOpenTimer.stop();
                 calendarCloseTimer.restart();
+            } else {
+                pillHoverOpenTimer.stop();
             }
 
             // 1b) full month calendar: closes shortly after the pointer leaves it
@@ -1201,7 +1213,22 @@ PanelWindow {
                 cardCloseTimer.restart();
             }
 
-            // 3) control center: opened by click only (the status circle no longer opens on hover)
+            // 2b) album circle: bounces right away, the player card opens after the hover delay
+            if (albumCircle.hovered && albumCircleVisible && !playerCardOpen && UiSettings.hoverPlayerCard) {
+                if (!albumHoverOpenTimer.running)
+                    albumHoverOpenTimer.start();
+            } else {
+                albumHoverOpenTimer.stop();
+            }
+
+            // 3) control center: the status circle bounces right away, the control center opens
+            // after the hover delay; once open it closes again after the pointer leaves
+            if (statusCircle.hovered && statusCircleVisible && smallPillState && islandState !== "control_center" && UiSettings.hoverControlCenter) {
+                if (!statusHoverOpenTimer.running)
+                    statusHoverOpenTimer.start();
+            } else {
+                statusHoverOpenTimer.stop();
+            }
             if (islandState === "control_center") {
                 if (controlCenterLive()) {
                     controlCenterPointerSeen = true;
@@ -1213,7 +1240,7 @@ PanelWindow {
         }
 
         function openControlCenterByHover() {
-            if (!statusCircle.hovered || islandState === "control_center" || !smallPillState)
+            if (!statusCircle.hovered || islandState === "control_center" || !smallPillState || !statusCircleVisible)
                 return;
             controlCenterOpenedByHover = true;
             closePlayerCard();
@@ -1304,8 +1331,7 @@ PanelWindow {
             if (dragEvent.hasUrls)
                 return true;
             const formats = dragEvent.formats || [];
-            return formats.indexOf("text/uri-list") >= 0
-                || formats.indexOf("x-special/gnome-copied-files") >= 0;
+            return formats.indexOf("text/uri-list") >= 0 || formats.indexOf("x-special/gnome-copied-files") >= 0;
         }
 
         function addFilesFromDrop(dropEvent) {
@@ -1462,6 +1488,22 @@ PanelWindow {
             onTriggered: islandContainer.openControlCenterByHover()
         }
         Timer {
+            id: albumHoverOpenTimer
+            interval: UiSettings.hoverOpenDelay
+            onTriggered: {
+                if (albumCircle.hovered && islandContainer.albumCircleVisible && !islandContainer.playerCardOpen)
+                    islandContainer.openPlayerCard(false);
+            }
+        }
+        Timer {
+            id: pillHoverOpenTimer
+            interval: UiSettings.hoverOpenDelay
+            onTriggered: {
+                if (islandContainer.pillHoverPending)
+                    islandContainer.showCalendarCapsule();
+            }
+        }
+        Timer {
             id: calendarCloseTimer
             interval: islandContainer.hoverCloseDelay
             onTriggered: {
@@ -1499,10 +1541,7 @@ PanelWindow {
             id: controlCenterCloseTimer
             interval: islandContainer.controlCenterCloseDelay
             onTriggered: {
-                if (islandContainer.islandState === "control_center"
-                        && (islandContainer.controlCenterOpenedByHover || islandContainer.controlCenterPointerSeen)
-                        && !islandContainer.controlCenterLive()
-                        && !root.connectivityPromptActive) {
+                if (islandContainer.islandState === "control_center" && (islandContainer.controlCenterOpenedByHover || islandContainer.controlCenterPointerSeen) && !islandContainer.controlCenterLive() && !root.connectivityPromptActive) {
                     islandContainer.controlCenterOpenedByHover = false;
                     islandContainer.smartRestoreState();
                 }
@@ -1616,6 +1655,12 @@ PanelWindow {
             batteryCapacity: islandContainer.batteryCapacity
             isCharging: islandContainer.isCharging
             wifiConnected: WifiController.enabled && WifiController.currentSsid !== ""
+            hoverDrop: UiSettings.circleHoverDrop
+            hoverShiftX: UiSettings.circleHoverShift
+            receded: islandContainer.pillHovered
+            recedeShiftX: UiSettings.circleRecedeShift
+            recedeScale: UiSettings.circleRecedeScale
+            reduceMotion: UiSettings.reduceMotion
             opacity: islandContainer.statusCircleVisible ? 1 : 0
             visible: opacity > 0.01
             enabled: islandContainer.statusCircleVisible
@@ -1647,6 +1692,12 @@ PanelWindow {
             y: 4 + (islandContainer.restHeight - height) / 2
             iconFontFamily: root.iconFontFamily
             artSource: islandContainer.circleArtSource
+            hoverDrop: UiSettings.circleHoverDrop
+            hoverShiftX: -UiSettings.circleHoverShift
+            receded: islandContainer.pillHovered
+            recedeShiftX: -UiSettings.circleRecedeShift
+            recedeScale: UiSettings.circleRecedeScale
+            reduceMotion: UiSettings.reduceMotion
             opacity: islandContainer.albumCircleVisible ? 1 : 0
             visible: opacity > 0.01
             enabled: islandContainer.albumCircleVisible
@@ -1800,6 +1851,29 @@ PanelWindow {
             property real outlineWidth: root.overviewContentVisible ? 1 : 0
             property color outlineColor: root.overviewContentVisible ? root.overviewCapsuleBorderColor : StyleTokens.clearBlack
             property real displayedWidth: baseTargetWidth
+
+            // Bounce straight down from the middle while the pointer is on the pill and the
+            // calendar is waiting to open. A transform is used so the pill's own y is untouched.
+            property real hoverBounceY: islandContainer.pillHoverPending ? UiSettings.pillHoverDrop : 0
+            Behavior on hoverBounceY {
+                NumberAnimation {
+                    duration: UiSettings.reduceMotion ? 0 : (islandContainer.pillHoverPending ? 300 : 200)
+                    easing.type: islandContainer.pillHoverPending ? Easing.OutBack : Easing.OutCubic
+                    easing.overshoot: 2.4
+                }
+            }
+            transform: Translate {
+                y: mainCapsule.hoverBounceY
+            }
+            // comes forward a little while the circles step back
+            scale: islandContainer.pillHoverPending && !UiSettings.reduceMotion ? UiSettings.pillHoverScale : 1.0
+            Behavior on scale {
+                NumberAnimation {
+                    duration: UiSettings.reduceMotion ? 0 : (islandContainer.pillHoverPending ? 300 : 200)
+                    easing.type: islandContainer.pillHoverPending ? Easing.OutBack : Easing.OutCubic
+                    easing.overshoot: 2.4
+                }
+            }
 
             // Non-blocking hover tracking for the whole pill. Child layers (control center
             // controls, clock) have their own MouseAreas that can hide hover from
@@ -2017,6 +2091,8 @@ PanelWindow {
             MouseArea {
                 id: capsuleMouseArea
                 anchors.fill: parent
+                // also cover the strip the pill bounces away from, so hovering its top edge doesn't flicker
+                anchors.topMargin: -UiSettings.pillHoverDrop
                 z: -1
                 enabled: !root.overviewVisible && twoFingerTouchArea.touchPoints.length < 2
                 acceptedButtons: root.dynamicIslandAcceptedButtons
@@ -2025,9 +2101,9 @@ PanelWindow {
 
                 onContainsMouseChanged: islandContainer.hoverChanged()
                 onEntered: {
+                    // the calendar opens after the hover delay (pillHoverOpenTimer), see hoverChanged()
                     hoverCloseTimer.stop();
-                    if (UiSettings.hoverCalendar && (islandContainer.islandState === "normal" || islandContainer.islandState === "custom"))
-                        islandContainer.showCalendarCapsule();
+                    islandContainer.hoverChanged();
                 }
                 onExited: {
                     // the calendar is closed by calendarCloseTimer (delayed)
@@ -2785,9 +2861,7 @@ PanelWindow {
         CalendarNoteShell {
             id: calendarNoteShell
 
-            open: islandContainer.monthCalendarLayerVisible
-                && monthCalendarLoader.item !== null
-                && monthCalendarLoader.item.noteOpen
+            open: islandContainer.monthCalendarLayerVisible && monthCalendarLoader.item !== null && monthCalendarLoader.item.noteOpen
             provider: monthCalendarLoader.item
             mainCapsule: mainCapsule
             availableWidth: root.width
