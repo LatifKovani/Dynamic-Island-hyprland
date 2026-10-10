@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import IslandBackend
 import "qml/island"
+import "qml/settings"
 
 Scope {
     id: shellRoot
