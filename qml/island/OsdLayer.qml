@@ -39,86 +39,60 @@ Item {
         }
     }
 
+    // HUD style: [icon] [=========----] [72%]
     Item {
         x: contentX
         width: parent.width
         height: parent.height
         visible: showProgress
 
-        Row {
+        Item {
+            id: osdIconBox
             anchors.left: parent.left
-            anchors.leftMargin: 18
+            anchors.leftMargin: 16
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 12
+            width: 22
+            height: 22
 
             Text {
+                anchors.centerIn: parent
                 text: iconText
                 color: "white"
-                font.pixelSize: 18
+                font.pixelSize: 15
                 font.family: iconFontFamily
-                anchors.verticalCenter: parent.verticalCenter
-            }
-
-            Text {
-                text: Math.round(progress * 100) + "%"
-                color: "white"
-                font.pixelSize: 20
-                font.family: heroFontFamily
-                font.weight: Font.Bold
-                font.letterSpacing: -0.35
-                anchors.verticalCenter: parent.verticalCenter
             }
         }
 
-        Item {
-            width: 30
-            height: 30
+        Text {
+            id: osdPercent
             anchors.right: parent.right
             anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
+            width: 38
+            horizontalAlignment: Text.AlignRight
+            text: Math.round(Math.max(0, Math.min(1, progress)) * 100) + "%"
+            color: "white"
+            font.pixelSize: 13
+            font.family: textFontFamily
+            font.weight: Font.DemiBold
+        }
+
+        Rectangle {
+            id: osdTrack
+            anchors.left: osdIconBox.right
+            anchors.leftMargin: 12
+            anchors.right: osdPercent.left
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            height: 8
+            radius: 4
+            color: Qt.rgba(1, 1, 1, 0.18)
 
             Rectangle {
-                anchors.centerIn: parent
-                width: 16
-                height: 16
-                radius: 8
-                color: "#111111"
-                border.color: "#1f1f1f"
-                border.width: 1
-            }
-
-            Canvas {
-                anchors.fill: parent
-                antialiasing: true
-                property real progressValue: Math.max(0, Math.min(1, progress))
-
-                onProgressValueChanged: requestPaint()
-                onWidthChanged: requestPaint()
-                onHeightChanged: requestPaint()
-
-                onPaint: {
-                    var ctx = getContext("2d");
-                    var size = Math.min(width, height);
-                    var lineWidth = 3.5;
-                    var center = size / 2;
-                    var radius = (size - lineWidth) / 2 - 0.5;
-                    var startAngle = -Math.PI / 2;
-                    var endAngle = startAngle + (Math.PI * 2 * progressValue);
-
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.lineCap = "round";
-                    ctx.lineWidth = lineWidth;
-
-                    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-                    ctx.beginPath();
-                    ctx.arc(center, center, radius, 0, Math.PI * 2, false);
-                    ctx.stroke();
-
-                    ctx.strokeStyle = "#ffffff";
-                    ctx.beginPath();
-                    ctx.arc(center, center, radius, startAngle, endAngle, false);
-                    ctx.stroke();
-                }
+                width: parent.width * Math.max(0, Math.min(1, progress))
+                height: parent.height
+                radius: parent.radius
+                color: "white"
             }
         }
     }

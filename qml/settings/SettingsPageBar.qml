@@ -63,6 +63,13 @@ SettingsPage {
                 onToggled: v => UiSettings.hoverCalendar = v
             }
         }
+        SettingsRow {
+            title: "Hover the status circle opens Control Center"
+            SettingsSwitch {
+                checked: UiSettings.hoverControlCenter
+                onToggled: v => UiSettings.hoverControlCenter = v
+            }
+        }
         SettingsSlider {
             title: "Hover open delay"
             description: "The pill and both circles bounce first, then open after this long"
@@ -74,6 +81,16 @@ SettingsPage {
             onMoved: v => UiSettings.hoverOpenDelay = v
         }
         SettingsSlider {
+            title: "Control Center hover open delay"
+            description: "How long the pointer must stay over the status circle"
+            from: 0
+            to: 3000
+            stepSize: 50
+            unit: "ms"
+            value: UiSettings.statusHoverOpenDelay
+            onMoved: v => UiSettings.statusHoverOpenDelay = v
+        }
+        SettingsSlider {
             title: "Calendar / player close delay"
             description: "How long they stay after the pointer leaves"
             from: 0
@@ -83,6 +100,27 @@ SettingsPage {
             value: UiSettings.hoverCloseDelay
             last: true
             onMoved: v => UiSettings.hoverCloseDelay = v
+        }
+        SettingsSlider {
+            title: "Control Center close delay"
+            description: "How long Control Center stays open after the pointer leaves"
+            from: 0
+            to: 5000
+            stepSize: 50
+            unit: "ms"
+            value: UiSettings.controlCenterCloseDelay
+            onMoved: v => UiSettings.controlCenterCloseDelay = v
+        }
+        SettingsSlider {
+            title: "Todo / Timer close delay"
+            description: "How long these views stay open after the pointer leaves"
+            from: 0
+            to: 3000
+            stepSize: 50
+            unit: "ms"
+            value: UiSettings.todoTimerCloseDelay
+            last: true
+            onMoved: v => UiSettings.todoTimerCloseDelay = v
         }
     }
 

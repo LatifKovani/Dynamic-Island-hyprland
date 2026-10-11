@@ -27,6 +27,7 @@ Singleton {
     property alias controlCenterCloseDelay: store.controlCenterCloseDelay
     property alias statusHoverOpenDelay: store.statusHoverOpenDelay
     property alias hoverOpenDelay: store.hoverOpenDelay
+    property alias todoTimerCloseDelay: store.todoTimerCloseDelay
 
     // ---- Clock & Date ----
     property alias clock24h: store.clock24h
@@ -102,6 +103,7 @@ Singleton {
         store.controlCenterCloseDelay = 1000;
         store.statusHoverOpenDelay = 120;
         store.hoverOpenDelay = 1000;
+        store.todoTimerCloseDelay = 400;
     }
 
     function resetClockAndDate() {
@@ -202,6 +204,7 @@ Singleton {
             property int controlCenterCloseDelay: 1000
             property int statusHoverOpenDelay: 120
             property int hoverOpenDelay: 1000
+            property int todoTimerCloseDelay: 400
 
             property bool clock24h: true
             property int calendarDays: 5

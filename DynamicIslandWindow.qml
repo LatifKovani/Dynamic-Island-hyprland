@@ -107,7 +107,7 @@ PanelWindow {
     }
     Qml.Timer {
         id: todoTimerCloseTimer
-        interval: 400
+        interval: UiSettings.todoTimerCloseDelay
         onTriggered: {
             if ((islandContainer.islandState === "todo" || islandContainer.islandState === "timer") && !islandContainer.pillLive())
                 islandContainer.smartRestoreState();
@@ -439,10 +439,13 @@ PanelWindow {
         property int pomodoroRemaining: 25 * 60
         property bool pomodoroRunning: false
         property string pomodoroMode: "focus"
+        readonly property bool timerSessionActive: pomodoroRunning || pomodoroRemaining < pomodoroTotal
+        readonly property real timerPillWidth: 200
+        readonly property bool timerPillVisible: !root.overviewVisible && timerSessionActive && islandState === "normal" && !capsuleMouseArea.sideSwipeInteractive && Math.abs(swipeTransitionProgress) < 0.001
         property int sessionsCompleted: 0
         readonly property int hoverCloseDelay: UiSettings.hoverCloseDelay
         readonly property int controlCenterCloseDelay: UiSettings.controlCenterCloseDelay
-        readonly property int statusHoverOpenDelay: UiSettings.hoverOpenDelay
+        readonly property int statusHoverOpenDelay: UiSettings.statusHoverOpenDelay
         // true while the pointer is on the pill and the calendar is about to open (drives the pill bounce)
         // pointer on the pill while it is at rest or showing the calendar (circles step back)
         readonly property bool pillHovered: !root.overviewVisible && UiSettings.hoverCalendar && (islandState === "normal" || islandState === "custom" || islandState === "calendar") && pillLive()
@@ -473,7 +476,7 @@ PanelWindow {
         readonly property bool splitShowsText: islandState === "split" && osdProgress < 0 && osdCustomText !== ""
         readonly property bool splitShowsIconOnly: islandState === "split" && osdProgress < 0 && osdCustomText === ""
         readonly property bool splitUsesExtendedLayout: splitShowsProgress || splitShowsText
-        readonly property real splitCapsuleWidth: splitShowsProgress ? 248 : (splitShowsText ? Math.max(220, Math.min(480, osdTextMetrics.advanceWidth + 84)) : 140)
+        readonly property real splitCapsuleWidth: splitShowsProgress ? 290 : (splitShowsText ? Math.max(220, Math.min(480, osdTextMetrics.advanceWidth + 84)) : 140)
         readonly property bool canShowSideSwipe: islandState === "normal" || islandState === "custom" || islandState === "lyrics" || (islandState === "long_capsule" && workspaceOriginSide === "none")
         readonly property real rightSwipeProgress: Math.max(0, swipeTransitionProgress)
         readonly property var customLeftItems: systemState.customLeftItems
@@ -569,6 +572,25 @@ PanelWindow {
                 }
             } else if (restingState === "custom") {
                 syncCustomCapsuleWidth();
+            }
+        }
+
+        TimerStats {
+            id: timerStats
+        }
+
+        // The countdown lives here (not in the Timer panel) so it keeps running while the panel is closed.
+        Qml.Timer {
+            id: pomodoroCountdown
+            interval: 1000
+            repeat: true
+            running: islandContainer.pomodoroRunning
+            onTriggered: {
+                if (islandContainer.pomodoroRemaining > 1) {
+                    islandContainer.pomodoroRemaining--;
+                    return;
+                }
+                islandContainer.finishTimerSession();
             }
         }
 
@@ -1293,6 +1315,22 @@ PanelWindow {
                 todoTimerCloseTimer.restart();
         }
 
+        function finishTimerSession() {
+            const finishedMode = pomodoroMode;
+            pomodoroRunning = false;
+            pomodoroRemaining = pomodoroTotal;
+            if (finishedMode === "focus") {
+                sessionsCompleted++;
+                timerStats.recordSession();
+            }
+            notificationAppName = "Pomodoro";
+            notificationSummary = finishedMode === "focus" ? "Focus Complete" : finishedMode === "short" ? "Break Complete" : "Timer Done";
+            notificationBody = finishedMode === "focus" ? "Time for a break!" : finishedMode === "short" ? "Back to work!" : "Your countdown has finished.";
+            notificationImagePath = "";
+            islandState = "notification";
+            restartAutoHideTimer(notificationAutoHideInterval);
+        }
+
         function toggleTodo() {
             if (islandState === "todo") {
                 autoHideTimer.stop();
@@ -1946,7 +1984,7 @@ PanelWindow {
                         return 272;
                     return Math.max(notificationLoader.item.minimumWidth, Math.min(notificationLoader.item.maximumWidth, notificationLoader.item.preferredWidth));
                 default:
-                    return islandContainer.restWidth;
+                    return islandContainer.timerPillVisible ? islandContainer.timerPillWidth : islandContainer.restWidth;
                 }
             }
 
@@ -1973,9 +2011,10 @@ PanelWindow {
                     return 260;
                 case "calendar":
                     return 212;
+                case "timer":
+                    return 252;
                 case "expanded":
                 case "todo":
-                case "timer":
                     return 192;
                 case "bluetooth_expanded":
                     return 165;
@@ -2332,7 +2371,7 @@ PanelWindow {
             Loader {
                 id: customSwipeLoader
                 anchors.fill: parent
-                active: islandContainer.customSwipeVisible && islandContainer.islandState !== "lock_unlock"
+                active: islandContainer.customSwipeVisible && !islandContainer.timerPillVisible && islandContainer.islandState !== "lock_unlock"
                 asynchronous: false
                 visible: active
                 onLoaded: islandContainer.syncCustomCapsuleWidth()
@@ -2357,7 +2396,7 @@ PanelWindow {
             Loader {
                 id: lyricsSwipeLoader
                 anchors.fill: parent
-                active: islandContainer.lyricsSwipeVisible && islandContainer.islandState !== "lock_unlock"
+                active: islandContainer.lyricsSwipeVisible && !islandContainer.timerPillVisible && islandContainer.islandState !== "lock_unlock"
                 asynchronous: false
                 visible: active
                 onLoaded: islandContainer.syncLyricsCapsuleWidth()
@@ -2468,9 +2507,10 @@ PanelWindow {
                         pomodoroRunning: islandContainer.pomodoroRunning
                         pomodoroMode: islandContainer.pomodoroMode
                         sessionsCompleted: islandContainer.sessionsCompleted
+                        statsToday: timerStats.today
+                        statsStreak: timerStats.streak
+                        statsTotal: timerStats.total
                         onRequestSetRunning: islandContainer.pomodoroRunning = running
-                        onRequestSetRemaining: islandContainer.pomodoroRemaining = remaining
-                        onRequestSessionCompleted: islandContainer.sessionsCompleted++
                         onRequestSetMode: {
                             islandContainer.pomodoroMode = mode;
                             islandContainer.pomodoroTotal = total;
@@ -2480,14 +2520,24 @@ PanelWindow {
                             islandContainer.pomodoroRunning = false;
                             islandContainer.pomodoroRemaining = islandContainer.pomodoroTotal;
                         }
-                        onPomodoroFinished: {
-                            islandContainer.notificationAppName = "Pomodoro";
-                            islandContainer.notificationSummary = summary;
-                            islandContainer.notificationBody = body;
-                            islandContainer.notificationImagePath = "";
-                            islandContainer.islandState = "notification";
-                            islandContainer.restartAutoHideTimer(islandContainer.notificationAutoHideInterval);
-                        }
+                    }
+                }
+            }
+
+            Loader {
+                id: timerPillLoader
+                anchors.fill: parent
+                active: islandContainer.timerPillVisible
+                asynchronous: false
+                visible: active
+                sourceComponent: Component {
+                    TimerPillLayer {
+                        iconFontFamily: root.iconFontFamily
+                        textFontFamily: root.textFontFamily
+                        remaining: islandContainer.pomodoroRemaining
+                        total: islandContainer.pomodoroTotal
+                        running: islandContainer.pomodoroRunning
+                        mode: islandContainer.pomodoroMode
                     }
                 }
             }

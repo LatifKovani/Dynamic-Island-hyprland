@@ -36,6 +36,12 @@ Item {
         onTriggered: root.forceActiveFocus()
     }
 
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton
+        onClicked: root.closeRequested()
+    }
+
     function moveHighlight(delta) {
         const count = 5;
         let next = highlightedIndex + delta;
