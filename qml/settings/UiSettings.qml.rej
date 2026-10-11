@@ -1,0 +1,26 @@
+--- qml/settings/UiSettings.qml	2026-10-11 09:30:39.848204507 +0000
++++ qml/settings/UiSettings.qml	2026-10-11 09:30:39.861387268 +0000
+@@ -17,7 +17,6 @@
+     property alias restWidth: store.restWidth
+     property alias restHeight: store.restHeight
+     property alias showStatusCircle: store.showStatusCircle
+-    property alias showAlbumCircle: store.showAlbumCircle
+     property alias circleSize: store.circleSize
+     property alias circleGap: store.circleGap
+ 
+@@ -96,7 +95,6 @@
+         store.restWidth = 124;
+         store.restHeight = 34;
+         store.showStatusCircle = true;
+-        store.showAlbumCircle = true;
+         store.circleSize = 34;
+         store.circleGap = 14;
+         store.hoverCalendar = true;
+@@ -197,7 +195,6 @@
+             property real restWidth: 124
+             property real restHeight: 34
+             property bool showStatusCircle: true
+-            property bool showAlbumCircle: true
+             property real circleSize: 34
+             property real circleGap: 14
+ 

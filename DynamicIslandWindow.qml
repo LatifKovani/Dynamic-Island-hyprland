@@ -75,13 +75,6 @@ PanelWindow {
         }
         Region {
             intersection: Intersection.Combine
-            x: Math.floor(albumCircle.x - UiSettings.circleHoverShift)
-            y: Math.floor(albumCircle.y)
-            width: albumCircle.visible ? Math.ceil(albumCircle.width + UiSettings.circleHoverShift) : 0
-            height: albumCircle.visible ? Math.ceil(albumCircle.height + UiSettings.circleHoverDrop) : 0
-        }
-        Region {
-            intersection: Intersection.Combine
             x: Math.floor(playerCard.x)
             y: Math.floor(playerCard.y)
             width: playerCard.visible ? Math.ceil(playerCard.width) : 0
@@ -492,10 +485,10 @@ PanelWindow {
         property bool fileShelfOpenedManually: false
         readonly property bool fileShelfIdleState: !root.overviewVisible && (islandState === "normal" || islandState === "lyrics" || islandState === "custom")
         readonly property bool fileShelfBubbleWanted: FileShelf.count > 0 && fileShelfIdleState
-        readonly property bool fileShelfCanAutoOpen: fileShelfIdleState
+        readonly property bool fileShelfCanAutoOpen: fileShelfIdleState || (!root.overviewVisible && islandState === "calendar")
         readonly property bool smallPillState: islandState === "normal" || islandState === "custom" || islandState === "lyrics" || islandState === "calendar" || islandState === "split" || islandState === "long_capsule"
         readonly property bool statusCircleVisible: !root.overviewVisible && ((smallPillState && UiSettings.showStatusCircle) || (islandState === "control_center" && !root.anyConnectivityDetailMounted))
-        readonly property bool albumCircleVisible: !root.overviewVisible && UiSettings.showAlbumCircle && smallPillState && activePlayer !== null && !playerCardOpen
+        readonly property bool albumCircleVisible: !root.overviewVisible && UiSettings.showAlbumCircle && smallPillState && islandState !== "calendar" && activePlayer !== null && !playerCardOpen
         readonly property bool playerCardAllowed: !root.overviewVisible && (smallPillState || islandState === "notification" || islandState === "bluetooth_expanded")
         readonly property bool playerCardVisible: playerCardOpen && playerCardAllowed
         readonly property string circleArtSource: preloadedArtReady && artPreloader.source ? artPreloader.source : currentArtUrl
@@ -1160,7 +1153,7 @@ PanelWindow {
         }
 
         function cardLive() {
-            return albumCircle.hovered || playerCardHoverHandler.hovered || playerCardPressed || playerProgressDragging;
+            return playerCardHoverHandler.hovered || playerCardPressed || playerProgressDragging;
         }
 
         function controlCenterLive() {
@@ -1212,14 +1205,6 @@ PanelWindow {
                 playerCardCloseTimer.stop();
             } else if (playerCardOpen) {
                 cardCloseTimer.restart();
-            }
-
-            // 2b) album circle: bounces right away, the player card opens after the hover delay
-            if (albumCircle.hovered && albumCircleVisible && !playerCardOpen && UiSettings.hoverPlayerCard) {
-                if (!albumHoverOpenTimer.running)
-                    albumHoverOpenTimer.start();
-            } else {
-                albumHoverOpenTimer.stop();
             }
 
             // 3) control center: the status circle bounces right away, the control center opens
@@ -1489,14 +1474,6 @@ PanelWindow {
             onTriggered: islandContainer.openControlCenterByHover()
         }
         Timer {
-            id: albumHoverOpenTimer
-            interval: UiSettings.hoverOpenDelay
-            onTriggered: {
-                if (albumCircle.hovered && islandContainer.albumCircleVisible && !islandContainer.playerCardOpen)
-                    islandContainer.openPlayerCard(false);
-            }
-        }
-        Timer {
             id: pillHoverOpenTimer
             interval: UiSettings.hoverOpenDelay
             onTriggered: {
@@ -1684,40 +1661,12 @@ PanelWindow {
             Component.onCompleted: WifiController.refreshState()
         }
 
-        AlbumCircle {
-            id: albumCircle
-            z: 5
-            width: islandContainer.circleSize
-            height: islandContainer.circleSize
-            x: mainCapsule.x - islandContainer.circleGap - width
-            y: 4 + (islandContainer.restHeight - height) / 2
-            iconFontFamily: root.iconFontFamily
-            artSource: islandContainer.circleArtSource
-            hoverDrop: UiSettings.circleHoverDrop
-            hoverShiftX: -UiSettings.circleHoverShift
-            receded: islandContainer.pillHovered
-            recedeShiftX: -UiSettings.circleRecedeShift
-            recedeScale: UiSettings.circleRecedeScale
-            reduceMotion: UiSettings.reduceMotion
-            opacity: islandContainer.albumCircleVisible ? 1 : 0
-            visible: opacity > 0.01
-            enabled: islandContainer.albumCircleVisible
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: UiSettings.reduceMotion ? 0 : UiSettings.circleFade
-                    easing.type: Easing.OutQuad
-                }
-            }
-            onClicked: islandContainer.openPlayerCard(false)
-            onHoveredChanged: islandContainer.hoverChanged()
-        }
-
         Item {
             id: fileShelfBubble
             readonly property int bubbleSize: 36
             width: bubbleSize
             height: bubbleSize
-            x: Math.min(mainCapsule.x, albumCircle.visible ? albumCircle.x : mainCapsule.x) - islandContainer.circleGap - width
+            x: mainCapsule.x - islandContainer.circleGap - width
             y: 4 + (islandContainer.restHeight - height) / 2
             z: 6
             visible: islandContainer.fileShelfBubbleWanted
@@ -1923,7 +1872,7 @@ PanelWindow {
                 case "polkit_auth":
                     return 420;
                 case "calendar":
-                    return 230;
+                    return 700;
                 case "expanded":
                     return 620;
                 case "bluetooth_expanded":
@@ -1961,7 +1910,7 @@ PanelWindow {
                 case "polkit_auth":
                     return 260;
                 case "calendar":
-                    return 112;
+                    return 212;
                 case "expanded":
                     return 192;
                 case "bluetooth_expanded":
@@ -2469,13 +2418,22 @@ PanelWindow {
                 asynchronous: false
                 visible: active
                 sourceComponent: Component {
-                    ClockCalendarLayer {
+                    MainPillLayer {
                         timeText: timeObj.currentTime
                         heroFontFamily: root.heroFontFamily
                         textFontFamily: root.textFontFamily
+                        iconFontFamily: root.iconFontFamily
                         showCondition: islandContainer.calendarLayerVisible
                         visibleDays: UiSettings.calendarDays
+                        activePlayer: islandContainer.activePlayer
+                        artSource: islandContainer.circleArtSource
+                        currentTrack: islandContainer.currentTrack
+                        currentArtist: islandContainer.currentArtist
+                        batteryCapacity: islandContainer.batteryCapacity
+                        isCharging: islandContainer.isCharging
                         onDayClicked: (year, month, day) => islandContainer.showMonthCalendar(year, month, day)
+                        onTimerRequested: islandContainer.showNookTab("timer")
+                        onLockRequested: islandContainer.showPowerMenu()
                     }
                 }
             }
