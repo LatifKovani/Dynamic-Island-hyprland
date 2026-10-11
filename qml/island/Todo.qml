@@ -124,6 +124,9 @@ Item {
                     font.pixelSize: 11
                     font.family: root.textFontFamily
                     clip: true
+                    focus: root.showCondition
+                    activeFocusOnPress: true
+                    selectByMouse: true
                     Keys.onReturnPressed: {
                         addTodo(text);
                         text = "";
