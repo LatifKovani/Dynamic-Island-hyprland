@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml as Qml
 import Quickshell.Io
 
 // Compact system analytics for the main pill: CPU, Memory, Storage as a vertical stack (140 x 180).
@@ -77,7 +78,7 @@ Item {
         }
     }
 
-    Timer {
+    Qml.Timer {
         interval: 2500
         repeat: true
         triggeredOnStart: true

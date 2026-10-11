@@ -22,7 +22,6 @@ Singleton {
 
     // ---- Hover behaviour ----
     property alias hoverCalendar: store.hoverCalendar
-    property alias hoverPlayerCard: store.hoverPlayerCard
     property alias hoverControlCenter: store.hoverControlCenter
     property alias hoverCloseDelay: store.hoverCloseDelay
     property alias controlCenterCloseDelay: store.controlCenterCloseDelay
@@ -98,7 +97,6 @@ Singleton {
         store.circleSize = 34;
         store.circleGap = 14;
         store.hoverCalendar = true;
-        store.hoverPlayerCard = true;
         store.hoverControlCenter = true;
         store.hoverCloseDelay = 400;
         store.controlCenterCloseDelay = 1000;
@@ -199,7 +197,6 @@ Singleton {
             property real circleGap: 14
 
             property bool hoverCalendar: true
-            property bool hoverPlayerCard: true
             property bool hoverControlCenter: true
             property int hoverCloseDelay: 400
             property int controlCenterCloseDelay: 1000

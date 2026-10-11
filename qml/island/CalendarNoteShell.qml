@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml as Qml
 import IslandBackend
 
 Item {
@@ -87,7 +88,7 @@ Item {
         property: "revealProgress"
     }
 
-    Timer {
+    Qml.Timer {
         id: hideTimer
         interval: 190
         repeat: false

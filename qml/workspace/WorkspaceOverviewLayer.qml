@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQml as Qml
 import IslandBackend
 import Quickshell
 import Quickshell.Hyprland
@@ -241,7 +242,7 @@ Item {
     onToplevelValuesChanged: scheduleRefresh()
     Component.onCompleted: scheduleRefresh()
 
-    Timer { id: refreshTimer; interval: 80; repeat: false; onTriggered: root.refreshToplevels() }
+    Qml.Timer { id: refreshTimer; interval: 80; repeat: false; onTriggered: root.refreshToplevels() }
 
     Connections {
         target: root.hyprlandData
@@ -469,8 +470,8 @@ Item {
 
                         // ── settle helpers ──
 
-                        Timer { id: restoreTimer; interval:80; repeat:false; onTriggered:{ dragTile.x=Math.round(dragTile.initX); dragTile.y=Math.round(dragTile.initY) } }
-                        Timer { id: settleTimer; interval:700; repeat:false
+                        Qml.Timer { id: restoreTimer; interval:80; repeat:false; onTriggered:{ dragTile.x=Math.round(dragTile.initX); dragTile.y=Math.round(dragTile.initY) } }
+                        Qml.Timer { id: settleTimer; interval:700; repeat:false
                             onTriggered: {
                                 if (!dragTile.settling||finishTimer.running) return
                                 const o = root.workspaceOffset(dragTile.settleTarget)
@@ -481,7 +482,7 @@ Item {
                                 finishTimer.restart()
                             }
                         }
-                        Timer { id: finishTimer; interval:230; repeat:false; onTriggered: finishSettle() }
+                        Qml.Timer { id: finishTimer; interval:230; repeat:false; onTriggered: finishSettle() }
 
                         function beginSettle(ws) { restoreTimer.stop(); settleTimer.stop(); finishTimer.stop(); settleTarget=ws; settling=true; root.settlingAddress=addr; settleTimer.restart() }
                         function maybeSettle() {

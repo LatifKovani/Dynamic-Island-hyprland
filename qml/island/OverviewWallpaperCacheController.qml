@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml as Qml
 import "../common"
 
 Item {
@@ -47,7 +48,7 @@ Item {
         }
     }
 
-    Timer {
+    Qml.Timer {
         id: keepAliveTimer
 
         interval: 3000

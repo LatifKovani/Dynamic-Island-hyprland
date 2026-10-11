@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml as Qml
 import Quickshell.Bluetooth
 
 Item {
@@ -126,7 +127,7 @@ Item {
 
     property var pendingDevice: null
 
-    Timer {
+    Qml.Timer {
         id: notifyDebounceTimer
         interval: 400
         repeat: false
@@ -144,7 +145,7 @@ Item {
         sync(false);
     }
 
-    Timer {
+    Qml.Timer {
         id: baselineTimer
 
         interval: 1000
@@ -167,9 +168,12 @@ Item {
 
             property var bluetoothDevice: modelData
 
-            Component.onDestruction: Qt.callLater(function () {
-                root.sync(false);
-            })
+            Component.onDestruction: {
+                const tracker = root;
+                Qt.callLater(function () {
+                    tracker.sync(false);
+                });
+            }
 
             Connections {
                 target: bluetoothDevice

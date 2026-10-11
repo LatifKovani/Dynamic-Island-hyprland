@@ -1,5 +1,6 @@
 import QtCore
 import QtQuick
+import QtQml as Qml
 import Quickshell.Io
 import IslandBackend
 
@@ -122,7 +123,7 @@ Item {
         refreshPending = false;
     }
 
-    Timer {
+    Qml.Timer {
         id: refreshDebounceTimer
 
         interval: root.refreshDebounceInterval

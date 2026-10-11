@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml as Qml
 import IslandBackend
 
 Item {
@@ -59,7 +60,7 @@ Item {
             bluetoothSecretField.forceActiveFocus();
     }
 
-    Timer {
+    Qml.Timer {
         id: promptFocusTimer
         interval: 0
         repeat: false
