@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml as Qml
 import Quickshell
 import Quickshell.Io
 
@@ -43,7 +44,7 @@ Item {
         }
     }
 
-    Timer {
+    Qml.Timer {
         id: focusTimer
         interval: 80
         repeat: false
@@ -52,7 +53,7 @@ Item {
             searchInputFocusTimer.restart();
         }
     }
-    Timer {
+    Qml.Timer {
         id: searchInputFocusTimer
         interval: 40
         repeat: false

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml as Qml
 
 MouseArea {
     id: root
@@ -38,7 +39,7 @@ MouseArea {
         wheel.accepted = false;
     }
 
-    Timer {
+    Qml.Timer {
         id: swipeSettleTimer
 
         interval: 150

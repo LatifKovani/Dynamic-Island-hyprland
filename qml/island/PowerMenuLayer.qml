@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml as Qml
 import Quickshell.Io
 
 Item {
@@ -28,7 +29,7 @@ Item {
         }
     }
 
-    Timer {
+    Qml.Timer {
         id: focusTimer
         interval: 80
         repeat: false

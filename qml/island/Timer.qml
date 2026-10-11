@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml as Qml
 
 Item {
     id: root
@@ -7,7 +8,7 @@ Item {
     property string textFontFamily: ""
     property bool showCondition: false
 
-    // State passed in from NookTrayLayer
+    // Timer state is owned by DynamicIslandWindow.
     property int pomodoroTotal: 25 * 60
     property int pomodoroRemaining: 25 * 60
     property bool pomodoroRunning: false
@@ -18,6 +19,27 @@ Item {
     signal requestSetRunning(bool running)
     signal requestSetMode(string mode, int total)
     signal requestReset
+    signal requestSetRemaining(int remaining)
+    signal requestSessionCompleted
+
+    signal pomodoroFinished(string summary, string body)
+
+    Qml.Timer {
+        id: countdown
+        interval: 1000
+        repeat: true
+        running: root.pomodoroRunning
+        onTriggered: {
+            if (root.pomodoroRemaining > 0) {
+                root.requestSetRemaining(root.pomodoroRemaining - 1);
+                return;
+            }
+            root.requestSetRunning(false);
+            if (root.pomodoroMode === "focus")
+                root.requestSessionCompleted();
+            root.pomodoroFinished(root.pomodoroMode === "focus" ? "Focus Complete" : "Break Complete", root.pomodoroMode === "focus" ? "Time for a break!" : "Back to work!");
+        }
+    }
 
     opacity: showCondition ? 1 : 0
     anchors.fill: parent
@@ -200,7 +222,7 @@ Item {
                         color: "white"
                         font.pixelSize: 11
                         font.family: root.textFontFamily
-                        font.weight: Font.SemiBold
+                        font.weight: Font.DemiBold
                     }
 
                     MouseArea {
@@ -247,7 +269,7 @@ Item {
                             height: 6
                             radius: 3
                             anchors.verticalCenter: parent.verticalCenter
-                            color: index < (sessionsCompleted % 4) ? "#b56cff" : Qt.rgba(1, 1, 1, 0.12)
+                            color: index < (root.sessionsCompleted % 4) ? "#b56cff" : Qt.rgba(1, 1, 1, 0.12)
                             Behavior on color {
                                 ColorAnimation {
                                     duration: 200

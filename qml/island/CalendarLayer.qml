@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtCore
 import QtQuick
+import QtQml as Qml
 import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell.Io
@@ -164,7 +165,7 @@ FocusScope {
         }
     }
 
-    Timer {
+    Qml.Timer {
         id: saveNoteTimer
         interval: 350
         repeat: false

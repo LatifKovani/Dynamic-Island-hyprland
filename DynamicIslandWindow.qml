@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml as Qml
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -102,6 +103,14 @@ PanelWindow {
             y: Math.floor(calendarNoteShell.y)
             width: calendarNoteShell.visible ? Math.ceil(calendarNoteShell.width) : 0
             height: calendarNoteShell.visible ? Math.ceil(calendarNoteShell.height) : 0
+        }
+    }
+    Qml.Timer {
+        id: todoTimerCloseTimer
+        interval: 400
+        onTriggered: {
+            if ((islandContainer.islandState === "todo" || islandContainer.islandState === "timer") && !islandContainer.pillLive())
+                islandContainer.smartRestoreState();
         }
     }
     implicitHeight: root.overviewVisible ? Math.max(Math.ceil(4 + root.connectivityDetailHeight + 12), Math.ceil(4 + root.overviewCapsuleHeight + 8), Math.ceil(root.controlCenterWindowHeight)) : Math.max(Math.ceil(4 + root.connectivityDetailHeight + 12), Math.ceil(root.controlCenterWindowHeight))
@@ -303,7 +312,7 @@ PanelWindow {
         if (connectivityPromptActive && monitorFocused)
             connectivityPromptFocusTimer.restart();
     }
-    Timer {
+    Qml.Timer {
         id: startupSuppressTimer
         interval: 2000
         repeat: false
@@ -311,21 +320,21 @@ PanelWindow {
         onTriggered: islandContainer.startupSuppressTransients = false
     }
 
-    Timer {
+    Qml.Timer {
         id: overviewFocusTimer
         interval: 0
         repeat: false
         onTriggered: islandContainer.forceActiveFocus()
     }
 
-    Timer {
+    Qml.Timer {
         id: connectivityPromptFocusTimer
         interval: 0
         repeat: false
         onTriggered: islandContainer.forceActiveFocus()
     }
 
-    Timer {
+    Qml.Timer {
         id: overviewRevealTimer
         interval: 0
         repeat: false
@@ -335,7 +344,7 @@ PanelWindow {
         }
     }
 
-    Timer {
+    Qml.Timer {
         id: overviewPreloadExpireTimer
         interval: 1200
         repeat: false
@@ -345,20 +354,20 @@ PanelWindow {
         }
     }
 
-    Timer {
+    Qml.Timer {
         id: overviewUnloadGraceTimer
         interval: 260
         repeat: false
     }
 
-    Timer {
+    Qml.Timer {
         id: wifiConnectivityDetailCleanupTimer
         interval: root.connectivityDetailAnimationDuration
         repeat: false
         onTriggered: root.wifiConnectivityDetailMounted = false
     }
 
-    Timer {
+    Qml.Timer {
         id: bluetoothConnectivityDetailCleanupTimer
         interval: root.connectivityDetailAnimationDuration
         repeat: false
@@ -410,8 +419,6 @@ PanelWindow {
         readonly property real currentVolume: systemState.currentVolume
         readonly property bool isMuted: systemState.isMuted
         readonly property real currentBrightness: systemState.currentBrightness
-        readonly property real currentCpuUsage: systemState.currentCpuUsage
-        readonly property real currentRamUsage: systemState.currentRamUsage
         property string notificationAppName: ""
         property string notificationSummary: ""
         property string notificationBody: ""
@@ -428,6 +435,11 @@ PanelWindow {
         property bool playerCardPressed: false
         property bool playerCardOpenedByHover: false
         property bool controlCenterOpenedByHover: false
+        property int pomodoroTotal: 25 * 60
+        property int pomodoroRemaining: 25 * 60
+        property bool pomodoroRunning: false
+        property string pomodoroMode: "focus"
+        property int sessionsCompleted: 0
         readonly property int hoverCloseDelay: UiSettings.hoverCloseDelay
         readonly property int controlCenterCloseDelay: UiSettings.controlCenterCloseDelay
         readonly property int statusHoverOpenDelay: UiSettings.hoverOpenDelay
@@ -455,7 +467,7 @@ PanelWindow {
         readonly property int bluetoothExpandedAutoHideInterval: 2500
         readonly property int swipeAnimationDuration: 220
 
-        readonly property bool blocksTransientSplit: islandState === "expanded" || islandState === "bluetooth_expanded" || islandState === "control_center" || islandState === "notification" || islandState === "power_menu" || islandState === "app_launcher" || islandState === "wallpaper_picker" || islandState === "clipboard_history" || islandState === "file_shelf" || islandState === "month_calendar" || islandState === "weather" || islandState === "lock_unlock" || islandState === "polkit_auth"
+        readonly property bool blocksTransientSplit: islandState === "expanded" || islandState === "todo" || islandState === "timer" || islandState === "bluetooth_expanded" || islandState === "control_center" || islandState === "notification" || islandState === "power_menu" || islandState === "app_launcher" || islandState === "wallpaper_picker" || islandState === "clipboard_history" || islandState === "file_shelf" || islandState === "month_calendar" || islandState === "weather" || islandState === "lock_unlock" || islandState === "polkit_auth"
 
         readonly property bool splitShowsProgress: islandState === "split" && osdProgress >= 0
         readonly property bool splitShowsText: islandState === "split" && osdProgress < 0 && osdCustomText !== ""
@@ -469,6 +481,8 @@ PanelWindow {
         readonly property bool customSwipeVisible: !root.overviewVisible && hasCustomLeftItems && (capsuleMouseArea.sideSwipeInteractive ? swipeTransitionProgress < 0 : (islandState === "custom" || (islandState === "normal" && swipeTransitionProgress < 0) || (islandState === "split" && splitOriginSide === "left") || (islandState === "long_capsule" && (workspaceOriginSide === "left" || swipeTransitionProgress < 0))))
         readonly property bool lyricsSwipeVisible: !root.overviewVisible && (capsuleMouseArea.sideSwipeInteractive ? swipeTransitionProgress >= 0 : (islandState === "lyrics" || (islandState === "normal" && swipeTransitionProgress >= 0) || (islandState === "split" && splitOriginSide === "right") || (islandState === "long_capsule" && (workspaceOriginSide === "right" || swipeTransitionProgress > 0))))
         readonly property bool expandedLayerVisible: !root.overviewVisible && islandState === "expanded"
+        readonly property bool todoLayerVisible: !root.overviewVisible && islandState === "todo"
+        readonly property bool timerLayerVisible: !root.overviewVisible && islandState === "timer"
         readonly property bool calendarLayerVisible: !root.overviewVisible && islandState === "calendar"
         readonly property bool monthCalendarLayerVisible: !root.overviewVisible && islandState === "month_calendar"
         readonly property bool weatherLayerVisible: !root.overviewVisible && islandState === "weather"
@@ -481,6 +495,7 @@ PanelWindow {
         // same idea for the control center when it was opened by click
         property bool controlCenterPointerSeen: false
         property bool weatherPointerSeen: false
+        property bool todoTimerPointerSeen: false
         // File shelf: true when opened by click/shortcut, false when opened by dragging files over the island
         property bool fileShelfOpenedManually: false
         readonly property bool fileShelfIdleState: !root.overviewVisible && (islandState === "normal" || islandState === "lyrics" || islandState === "custom")
@@ -488,7 +503,6 @@ PanelWindow {
         readonly property bool fileShelfCanAutoOpen: fileShelfIdleState || (!root.overviewVisible && islandState === "calendar")
         readonly property bool smallPillState: islandState === "normal" || islandState === "custom" || islandState === "lyrics" || islandState === "calendar" || islandState === "split" || islandState === "long_capsule"
         readonly property bool statusCircleVisible: !root.overviewVisible && ((smallPillState && UiSettings.showStatusCircle) || (islandState === "control_center" && !root.anyConnectivityDetailMounted))
-        readonly property bool albumCircleVisible: !root.overviewVisible && UiSettings.showAlbumCircle && smallPillState && islandState !== "calendar" && activePlayer !== null && !playerCardOpen
         readonly property bool playerCardAllowed: !root.overviewVisible && (smallPillState || islandState === "notification" || islandState === "bluetooth_expanded")
         readonly property bool playerCardVisible: playerCardOpen && playerCardAllowed
         readonly property string circleArtSource: preloadedArtReady && artPreloader.source ? artPreloader.source : currentArtUrl
@@ -560,7 +574,7 @@ PanelWindow {
 
         IslandMprisController {
             id: mediaController
-            expanded: islandContainer.islandState === "expanded" || islandContainer.playerCardVisible
+            expanded: islandContainer.islandState === "expanded" || islandContainer.playerCardVisible || islandContainer.calendarLayerVisible
         }
 
         Image {
@@ -587,9 +601,6 @@ PanelWindow {
         IslandSystemState {
             id: systemState
             configuredLeftSwipeItems: userConfig.dynamicIslandLeftSwipeItems
-            timeText: timeObj.currentTime
-            dateText: timeObj.currentDateLabel
-            currentWorkspace: islandContainer.currentWs
             playerCardActive: islandContainer.playerCardVisible
             monitorFocused: root.monitorFocused
             batteryAlerts: UiSettings.batteryAlerts
@@ -644,7 +655,7 @@ PanelWindow {
             }
         }
         Behavior on lockUnlockCapsuleWidth {
-            enabled: islandState === "lock_unlock"
+            enabled: islandContainer.islandState === "lock_unlock"
             NumberAnimation {
                 duration: 350
                 easing.type: Easing.OutBack
@@ -665,8 +676,20 @@ PanelWindow {
                 }
                 return;
             }
+            if (islandContainer.todoLayerVisible || islandContainer.timerLayerVisible) {
+                if (event.key === Qt.Key_Escape) {
+                    islandContainer.smartRestoreState();
+                    event.accepted = true;
+                }
+                return;
+            }
             if (!root.overviewVisible)
                 return;
+        }
+
+        // The pill no longer opens the media player on click (that now lives in the card / Nook tray).
+        function pillClickAction(actionName) {
+            return actionName === "toggleExpandedPlayer" || actionName === "openExpandedPlayer" ? "none" : actionName;
         }
 
         function handleConfiguredClickAction(actionName) {
@@ -1189,6 +1212,15 @@ PanelWindow {
                 }
             }
 
+            if (islandState === "todo" || islandState === "timer") {
+                if (pillLive()) {
+                    todoTimerPointerSeen = true;
+                    todoTimerCloseTimer.stop();
+                } else if (todoTimerPointerSeen) {
+                    todoTimerCloseTimer.restart();
+                }
+            }
+
             // 1c) weather panel: closes shortly after the pointer leaves it
             if (islandState === "weather") {
                 if (pillLive()) {
@@ -1233,32 +1265,54 @@ PanelWindow {
             showControlCenter();
         }
 
-        function showNookTab(tab) {
-            showExpandedPlayer(false);
-            if (expandedPlayerLoader.item)
-                expandedPlayerLoader.item.activeTab = tab;
+        function showTodo() {
+            cancelSideSwipeSettle();
+            abortSideTransientMode();
+            clearTransientCapsule();
+            islandState = "todo";
+            todoTimerPointerSeen = pillLive();
+            mainCapsule.displayedWidth = mainCapsule.baseTargetWidth;
+            stopAutoHideTimer();
+            if (todoTimerPointerSeen)
+                todoTimerCloseTimer.stop();
+            else
+                todoTimerCloseTimer.restart();
         }
 
-        function toggleNookTab(tab) {
-            if (islandState === "expanded" && expandedPlayerLoader.item && expandedPlayerLoader.item.activeTab === tab) {
+        function showTimer() {
+            cancelSideSwipeSettle();
+            abortSideTransientMode();
+            clearTransientCapsule();
+            islandState = "timer";
+            todoTimerPointerSeen = pillLive();
+            mainCapsule.displayedWidth = mainCapsule.baseTargetWidth;
+            stopAutoHideTimer();
+            if (todoTimerPointerSeen)
+                todoTimerCloseTimer.stop();
+            else
+                todoTimerCloseTimer.restart();
+        }
+
+        function toggleTodo() {
+            if (islandState === "todo") {
                 autoHideTimer.stop();
                 smartRestoreState();
             } else {
-                showNookTab(tab);
+                showTodo();
+            }
+        }
+
+        function toggleTimer() {
+            if (islandState === "timer") {
+                autoHideTimer.stop();
+                smartRestoreState();
+            } else {
+                showTimer();
             }
         }
 
         function showExpandedPlayer(autoOpened) {
-            cancelSideSwipeSettle();
-            abortSideTransientMode();
-            clearTransientCapsule();
-            islandState = "expanded";
-            mainCapsule.displayedWidth = mainCapsule.baseTargetWidth;
-            expandedByPlayerAutoOpen = autoOpened;
-            if (autoOpened)
-                restartAutoHideTimer();
-            else
-                stopAutoHideTimer();
+            openPlayerCard(autoOpened);
         }
 
         function showBluetoothExpanded(device) {
@@ -1420,7 +1474,7 @@ PanelWindow {
             lockUnlockResetTimer.restart();
         }
 
-        Timer {
+        Qml.Timer {
             id: lockUnlockResetTimer
             interval: 10
             repeat: false
@@ -1468,12 +1522,12 @@ PanelWindow {
             restartAutoHideTimer();
         }
 
-        Timer {
+        Qml.Timer {
             id: statusHoverOpenTimer
             interval: islandContainer.statusHoverOpenDelay
             onTriggered: islandContainer.openControlCenterByHover()
         }
-        Timer {
+        Qml.Timer {
             id: pillHoverOpenTimer
             interval: UiSettings.hoverOpenDelay
             onTriggered: {
@@ -1481,7 +1535,7 @@ PanelWindow {
                     islandContainer.showCalendarCapsule();
             }
         }
-        Timer {
+        Qml.Timer {
             id: calendarCloseTimer
             interval: islandContainer.hoverCloseDelay
             onTriggered: {
@@ -1489,7 +1543,7 @@ PanelWindow {
                     islandContainer.smartRestoreState();
             }
         }
-        Timer {
+        Qml.Timer {
             id: weatherCloseTimer
             interval: islandContainer.hoverCloseDelay
             onTriggered: {
@@ -1497,7 +1551,7 @@ PanelWindow {
                     islandContainer.smartRestoreState();
             }
         }
-        Timer {
+        Qml.Timer {
             id: monthCalendarCloseTimer
             interval: islandContainer.hoverCloseDelay
             onTriggered: {
@@ -1507,7 +1561,7 @@ PanelWindow {
                     islandContainer.smartRestoreState();
             }
         }
-        Timer {
+        Qml.Timer {
             id: cardCloseTimer
             interval: islandContainer.hoverCloseDelay
             onTriggered: {
@@ -1515,7 +1569,7 @@ PanelWindow {
                     islandContainer.closePlayerCard();
             }
         }
-        Timer {
+        Qml.Timer {
             id: controlCenterCloseTimer
             interval: islandContainer.controlCenterCloseDelay
             onTriggered: {
@@ -1526,11 +1580,11 @@ PanelWindow {
             }
         }
         // Safety net: if a "pointer left" event is ever missed, start the matching close timer.
-        Timer {
+        Qml.Timer {
             id: hoverWatchdog
             interval: 400
             repeat: true
-            running: islandContainer.playerCardOpen || islandContainer.islandState === "calendar" || islandContainer.islandState === "month_calendar" || islandContainer.islandState === "weather" || islandContainer.islandState === "control_center" || islandContainer.controlCenterOpenedByHover
+            running: islandContainer.playerCardOpen || islandContainer.islandState === "calendar" || islandContainer.islandState === "todo" || islandContainer.islandState === "timer" || islandContainer.islandState === "month_calendar" || islandContainer.islandState === "weather" || islandContainer.islandState === "control_center" || islandContainer.controlCenterOpenedByHover
             onTriggered: {
                 if (islandContainer.islandState === "calendar" && !islandContainer.pillLive() && !calendarCloseTimer.running)
                     calendarCloseTimer.start();
@@ -1542,6 +1596,12 @@ PanelWindow {
                     weatherCloseTimer.start();
                 if (islandContainer.islandState === "weather" && islandContainer.pillLive())
                     islandContainer.weatherPointerSeen = true;
+                if ((islandContainer.islandState === "todo" || islandContainer.islandState === "timer") && islandContainer.todoTimerPointerSeen && !islandContainer.pillLive() && !todoTimerCloseTimer.running)
+                    todoTimerCloseTimer.start();
+                if ((islandContainer.islandState === "todo" || islandContainer.islandState === "timer") && islandContainer.pillLive()) {
+                    islandContainer.todoTimerPointerSeen = true;
+                    todoTimerCloseTimer.stop();
+                }
                 if (islandContainer.playerCardOpen && !islandContainer.cardLive() && !cardCloseTimer.running && !playerCardCloseTimer.running)
                     cardCloseTimer.start();
                 if (islandContainer.islandState === "control_center" && islandContainer.controlCenterLive())
@@ -1550,7 +1610,7 @@ PanelWindow {
                     controlCenterCloseTimer.start();
             }
         }
-        Timer {
+        Qml.Timer {
             id: playerCardCloseTimer
             interval: 700
             onTriggered: {
@@ -1562,17 +1622,17 @@ PanelWindow {
                 islandContainer.closePlayerCard();
             }
         }
-        Timer {
+        Qml.Timer {
             id: autoHideTimer
             interval: islandContainer.defaultAutoHideInterval
             onTriggered: islandContainer.smartRestoreState()
         }
-        Timer {
+        Qml.Timer {
             id: osdProgressAnimationReset
             interval: 0
             onTriggered: islandContainer.osdProgressAnimationEnabled = true
         }
-        Timer {
+        Qml.Timer {
             id: sideTransientRestoreTimer
             interval: islandContainer.swipeAnimationDuration
             onTriggered: {
@@ -1585,7 +1645,7 @@ PanelWindow {
                 islandContainer.expandedByPlayerAutoOpen = false;
             }
         }
-        Timer {
+        Qml.Timer {
             id: sideSwipeSettleReset
             interval: mainCapsule.morphDuration
             onTriggered: islandContainer.finishSideSwipeSettle()
@@ -1874,6 +1934,8 @@ PanelWindow {
                 case "calendar":
                     return 700;
                 case "expanded":
+                case "todo":
+                case "timer":
                     return 620;
                 case "bluetooth_expanded":
                     return 400;
@@ -1912,6 +1974,8 @@ PanelWindow {
                 case "calendar":
                     return 212;
                 case "expanded":
+                case "todo":
+                case "timer":
                     return 192;
                 case "bluetooth_expanded":
                     return 165;
@@ -1947,6 +2011,8 @@ PanelWindow {
                 case "calendar":
                     return UiSettings.panelRadius;
                 case "expanded":
+                case "todo":
+                case "timer":
                     return UiSettings.panelRadius + 6;
                 case "bluetooth_expanded":
                     return UiSettings.panelRadius + 6;
@@ -2061,7 +2127,7 @@ PanelWindow {
                         hoverCloseTimer.restart();
                 }
 
-                Timer {
+                Qml.Timer {
                     id: hoverCloseTimer
                     interval: 300
                     repeat: false
@@ -2081,7 +2147,7 @@ PanelWindow {
                 property bool suppressNextClick: false
                 property bool preparedOverviewOnPress: false
 
-                Timer {
+                Qml.Timer {
                     id: swipeSuppressReset
                     interval: 180
                     repeat: false
@@ -2197,12 +2263,12 @@ PanelWindow {
                     }
                     if (mouse.button === userConfig.mouseButton(userConfig.dynamicIslandPrimaryButton)) {
                         preparedOverviewOnPress = false;
-                        islandContainer.handleConfiguredClickAction(userConfig.dynamicIslandPrimaryAction);
+                        islandContainer.handleConfiguredClickAction(islandContainer.pillClickAction(userConfig.dynamicIslandPrimaryAction));
                         return;
                     }
                     if (mouse.button === userConfig.mouseButton(userConfig.dynamicIslandSecondaryButton)) {
                         preparedOverviewOnPress = false;
-                        islandContainer.handleConfiguredClickAction(userConfig.dynamicIslandSecondaryAction);
+                        islandContainer.handleConfiguredClickAction(islandContainer.pillClickAction(userConfig.dynamicIslandSecondaryAction));
                     }
                 }
             }
@@ -2372,41 +2438,56 @@ PanelWindow {
             }
 
             Loader {
-                id: expandedPlayerLoader
-                property bool keepAlive: false
-                active: islandContainer.expandedLayerVisible || keepAlive
-                asynchronous: false
-                visible: islandContainer.expandedLayerVisible
+                id: todoLoader
                 anchors.fill: parent
-                onLoaded: {
-                    if (item) {
-                        item.pomodoroFinished.connect(function (summary, body) {
+                active: islandContainer.todoLayerVisible
+                asynchronous: false
+                visible: active
+                sourceComponent: Component {
+                    Todo {
+                        iconFontFamily: root.iconFontFamily
+                        textFontFamily: root.textFontFamily
+                        showCondition: islandContainer.todoLayerVisible
+                    }
+                }
+            }
+
+            Loader {
+                id: timerLoader
+                anchors.fill: parent
+                active: islandContainer.timerLayerVisible
+                asynchronous: false
+                visible: active
+                sourceComponent: Component {
+                    Timer {
+                        iconFontFamily: root.iconFontFamily
+                        textFontFamily: root.textFontFamily
+                        showCondition: islandContainer.timerLayerVisible
+                        pomodoroTotal: islandContainer.pomodoroTotal
+                        pomodoroRemaining: islandContainer.pomodoroRemaining
+                        pomodoroRunning: islandContainer.pomodoroRunning
+                        pomodoroMode: islandContainer.pomodoroMode
+                        sessionsCompleted: islandContainer.sessionsCompleted
+                        onRequestSetRunning: islandContainer.pomodoroRunning = running
+                        onRequestSetRemaining: islandContainer.pomodoroRemaining = remaining
+                        onRequestSessionCompleted: islandContainer.sessionsCompleted++
+                        onRequestSetMode: {
+                            islandContainer.pomodoroMode = mode;
+                            islandContainer.pomodoroTotal = total;
+                            islandContainer.pomodoroRemaining = total;
+                        }
+                        onRequestReset: {
+                            islandContainer.pomodoroRunning = false;
+                            islandContainer.pomodoroRemaining = islandContainer.pomodoroTotal;
+                        }
+                        onPomodoroFinished: {
                             islandContainer.notificationAppName = "Pomodoro";
                             islandContainer.notificationSummary = summary;
                             islandContainer.notificationBody = body;
                             islandContainer.notificationImagePath = "";
                             islandContainer.islandState = "notification";
                             islandContainer.restartAutoHideTimer(islandContainer.notificationAutoHideInterval);
-                        });
-                    }
-                    keepAlive = true;
-                }
-                sourceComponent: Component {
-                    NookTrayLayer {
-                        currentArtUrl: islandContainer.currentArtUrl
-                        preloadedArtSource: islandContainer.preloadedArtReady ? artPreloader.source : ""
-                        currentTrack: islandContainer.currentTrack
-                        currentArtist: islandContainer.currentArtist
-                        timePlayed: islandContainer.timePlayed
-                        timeTotal: islandContainer.timeTotal
-                        trackProgress: islandContainer.trackProgress
-                        activePlayer: islandContainer.activePlayer
-                        iconFontFamily: root.iconFontFamily
-                        textFontFamily: root.textFontFamily
-                        showCondition: islandContainer.expandedLayerVisible
-                        onControlPressed: islandContainer.suppressCapsuleClick()
-                        onSettingsPressed: islandContainer.showControlCenter()
-                        onProgressDraggingChanged: islandContainer.playerProgressDragging = progressDragging
+                        }
                     }
                 }
             }
@@ -2429,10 +2510,14 @@ PanelWindow {
                         artSource: islandContainer.circleArtSource
                         currentTrack: islandContainer.currentTrack
                         currentArtist: islandContainer.currentArtist
+                        trackProgress: islandContainer.trackProgress
+                        timePlayed: islandContainer.timePlayed
+                        timeTotal: islandContainer.timeTotal
                         batteryCapacity: islandContainer.batteryCapacity
                         isCharging: islandContainer.isCharging
                         onDayClicked: (year, month, day) => islandContainer.showMonthCalendar(year, month, day)
-                        onTimerRequested: islandContainer.showNookTab("timer")
+                        onTimerRequested: islandContainer.showTimer()
+                        onTodoRequested: islandContainer.showTodo()
                         onLockRequested: islandContainer.showPowerMenu()
                     }
                 }
@@ -2688,7 +2773,7 @@ PanelWindow {
                     }
                 }
 
-                Timer {
+                Qml.Timer {
                     id: unlockStartDelay
                     interval: UiSettings.lockStartDelay
                     repeat: false

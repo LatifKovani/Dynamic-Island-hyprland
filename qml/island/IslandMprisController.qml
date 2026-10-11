@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml as Qml
 import Quickshell.Services.Mpris
 import IslandBackend
 
@@ -225,7 +226,7 @@ Item {
         }
     }
 
-    Timer {
+    Qml.Timer {
         id: progressPoller
         interval: 500
         running: root.activePlayer !== null && root.expanded

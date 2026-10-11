@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml as Qml
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
@@ -956,19 +957,19 @@ Item {
         }
     }
 
-    Timer {
+    Qml.Timer {
         id: brightnessApplyTimer
         interval: 55
         repeat: false
         onTriggered: controlCenter.flushBrightness(false)
     }
-    Timer {
+    Qml.Timer {
         id: volumeApplyTimer
         interval: 55
         repeat: false
         onTriggered: controlCenter.flushVolume(false)
     }
-    Timer {
+    Qml.Timer {
         id: sliderIntroTimer
         interval: controlCenter.sliderIntroDelay
         repeat: false
@@ -978,7 +979,7 @@ Item {
             controlCenter.displayedVolume = controlCenter.localVolume;
         }
     }
-    Timer {
+    Qml.Timer {
         id: batteryModeRefreshTimer
         interval: 1500
         repeat: true
@@ -993,7 +994,7 @@ Item {
                 stop();
         }
     }
-    Timer {
+    Qml.Timer {
         id: bluetoothScanStopTimer
         interval: 8000
         repeat: false
@@ -1003,7 +1004,7 @@ Item {
             controlCenter.bluetoothInfoMessage = "";
         }
     }
-    Timer {
+    Qml.Timer {
         id: batteryDrawerSettleTimer
         interval: 300
         repeat: false

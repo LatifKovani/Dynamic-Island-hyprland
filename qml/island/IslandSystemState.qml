@@ -1,8 +1,8 @@
 import QtQuick
-import Quickshell.Hyprland
-import Quickshell.Io
+import QtQml as Qml
 import IslandBackend
 
+// System-state bridge for the island's live controls and notifications.
 Item {
     id: root
 
@@ -12,25 +12,20 @@ Item {
 
     signal transientRequested(string icon, real progress, string text)
 
+    // Only volume and brightness are exposed as configurable side-swipe items.
     property var configuredLeftSwipeItems: []
-    property string timeText: "00:00"
-    property string dateText: "Mon, Jan 01"
-    property int currentWorkspace: 1
     property bool playerCardActive: false
     property bool monitorFocused: true
     // Set from UiSettings by DynamicIslandWindow
     property bool batteryAlerts: true
     property bool batteryCriticalAlert: true
     property int batteryCriticalLevel: 10
-    property real _ramTotalGb: 0
-    property real _ramUsedGb: 0
     property var _notifiedMilestones: ({})
     property bool _criticalBatteryActive: false
 
     signal criticalBatteryRequested(string icon, real progress, string text)
 
     readonly property var configuredLeftSwipeIds: buildNormalizedSwipeItemIds(configuredLeftSwipeItems)
-    readonly property bool usesSystemStatsModule: configuredLeftSwipeIds.indexOf("cpu") !== -1 || configuredLeftSwipeIds.indexOf("ram") !== -1
     readonly property bool hasCustomLeftItems: customLeftItems.length > 0
     readonly property string systemServicesClientId: "island-system-state-" + Math.random().toString(36).slice(2)
     readonly property string defaultStatusIcon: "\ud83c\udfa7"
@@ -41,8 +36,6 @@ Item {
     readonly property string brightnessHighStatusIcon: "\u{F00E0}"
     readonly property string chargingStatusIcon: "\uf0e7"
     readonly property string dischargingStatusIcon: "\uf244"
-    readonly property string cpuStatusIcon: "\u{F035B}"
-    readonly property string ramStatusIcon: "\u{F061A}"
     readonly property string bluetoothStatusIcon: "\u{F02CB}"
 
     property int batteryCapacity: SysBackend.batteryCapacity
@@ -51,9 +44,6 @@ Item {
     property real currentVolume: -1
     property bool isMuted: false
     property real currentBrightness: -1
-    property real currentCpuUsage: -1
-    property real currentRamUsage: -1
-    property string currentActiveApp: ""
     property var cavaLevels: [0, 0, 0, 0, 0, 0, 0, 0]
     property var customLeftItems: []
 
@@ -66,24 +56,15 @@ Item {
     property bool _bluetoothVolumeSuppressed: false
     property real _pendingBrightnessValue: 0.0
     property string _customLeftItemsSignature: ""
-    property string _memInfoBuffer: ""
 
     onConfiguredLeftSwipeIdsChanged: {
         syncCustomLeftItems();
         refreshMissingValues();
     }
     onPlayerCardActiveChanged: updateCavaSubscription()
-    onBatteryCapacityChanged: syncCustomLeftItems()
-    onIsChargingChanged: syncCustomLeftItems()
     onCurrentVolumeChanged: syncCustomLeftItems()
     onIsMutedChanged: syncCustomLeftItems()
     onCurrentBrightnessChanged: syncCustomLeftItems()
-    onCurrentCpuUsageChanged: syncCustomLeftItems()
-    onCurrentRamUsageChanged: syncCustomLeftItems()
-    onCurrentActiveAppChanged: syncCustomLeftItems()
-    onCurrentWorkspaceChanged: syncCustomLeftItems()
-    onTimeTextChanged: syncCustomLeftItems()
-    onDateTextChanged: syncCustomLeftItems()
 
     Component.onCompleted: {
         const initDirection = (SysBackend.batteryStatus === "Charging" || SysBackend.batteryStatus === "Full") ? "charging" : "discharging";
@@ -96,47 +77,6 @@ Item {
     }
     Component.onDestruction: {
         SystemServices.setCavaClientActive(systemServicesClientId, false);
-    }
-
-    FileView {
-        id: memInfoView
-        path: "/proc/meminfo"
-        watchChanges: false
-        preload: false
-        printErrors: false
-
-        onTextChanged: {
-            const text = memInfoView.text();
-            if (!text || text === "")
-                return;
-            const lines = text.split("\n");
-            let total = 0, available = 0;
-            for (let i = 0; i < lines.length; i++) {
-                if (lines[i].startsWith("MemTotal:")) {
-                    const parts = lines[i].split(/\s+/);
-                    if (parts.length >= 2)
-                        total = parseInt(parts[1]);
-                } else if (lines[i].startsWith("MemAvailable:")) {
-                    const parts = lines[i].split(/\s+/);
-                    if (parts.length >= 2)
-                        available = parseInt(parts[1]);
-                }
-            }
-            if (total > 0) {
-                root.currentRamUsage = root.clamp01((total - available) / total);
-                root._ramTotalGb = total / (1024 * 1024);
-                root._ramUsedGb = (total - available) / (1024 * 1024);
-            }
-        }
-    }
-
-    Timer {
-        id: ramPollTimer
-        interval: 1000
-        repeat: true
-        running: root.monitorFocused && root.usesSystemStatsModule
-        triggeredOnStart: true
-        onTriggered: memInfoView.reload()
     }
 
     function statusIcon(name) {
@@ -157,10 +97,6 @@ Item {
             return chargingStatusIcon;
         case "discharging":
             return dischargingStatusIcon;
-        case "cpu":
-            return cpuStatusIcon;
-        case "ram":
-            return ramStatusIcon;
         case "bluetooth":
             return bluetoothStatusIcon;
         default:
@@ -207,8 +143,6 @@ Item {
             SystemServices.requestBrightness();
         if (currentVolume < 0)
             SystemServices.requestVolume();
-        if (usesSystemStatsModule)
-            SystemServices.requestSystemStats();
     }
 
     function updateCavaSubscription() {
@@ -232,146 +166,8 @@ Item {
         return resolved;
     }
 
-    function resolveApp(cls) {
-        const lower = cls.toLowerCase();
-        const base = "/home/latif/.local/share/icons/MacTahoe/apps/scalable/";
-        switch (lower) {
-        case "org.gnome.nautilus":
-            return {
-                name: "Files",
-                icon: base + "org.gnome.files.svg",
-                iconKind: "theme"
-            };
-        case "brave-browser":
-        case "brave":
-            return {
-                name: "Brave",
-                icon: base + "brave-desktop.svg",
-                iconKind: "theme"
-            };
-        case "code":
-        case "com.visualstudio.code-oss":
-            return {
-                name: " VS Code",
-                icon: base + "com.visualstudio.code.svg",
-                iconKind: "theme"
-            };
-        case "pinentry-gtk":
-            return {
-                name: " Password",
-                icon: base + "dialog-password.svg",
-                iconKind: "theme"
-            };
-        case "nvim":
-        case "neovim":
-            return {
-                name: "Neovim",
-                icon: base + "neovim.svg",
-                iconKind: "theme"
-            };
-        case "com.obsproject.studio":
-            return {
-                name: " OBS",
-                icon: base + "com.obsproject.Studio.svg",
-                iconKind: "theme"
-            };
-        case "org.gnome.calculator":
-            return {
-                name: " Calculator",
-                icon: base + "calc.svg",
-                iconKind: "theme"
-            };
-        case "com.gabm.satty":
-            return {
-                name: " Satty",
-                icon: base + "accessories-camera.svg",
-                iconKind: "theme"
-            };
-        case "org.gnome.texteditor":
-            return {
-                name: "Text Editor",
-                icon: base + "text-editor.svg",
-                iconKind: "theme"
-            };
-        case "localsend":
-            return {
-                name: "LocalSend",
-                icon: base + "localsend.svg",
-                iconKind: "theme"
-            };
-        case "nwg-look":
-            return {
-                name: " GTK-Settings",
-                icon: base + "nwg-look.svg",
-                iconKind: "theme"
-            };
-        case "com.stremio.stremio":
-            return {
-                name: "Stremio",
-                icon: base + "com.stremio.Stremio.svg",
-                iconKind: "theme"
-            };
-        case "kitty":
-            return {
-                name: "Kitty",
-                icon: base + "kitty.svg",
-                iconKind: "theme"
-            };
-        case "discord":
-            return {
-                name: "Discord",
-                icon: base + "discord.svg",
-                iconKind: "theme"
-            };
-        case "spotify":
-            return {
-                name: "Spotify",
-                icon: base + "spotify.svg",
-                iconKind: "theme"
-            };
-        case "obsidian":
-            return {
-                name: "Obsidian",
-                icon: base + "obsidian.svg",
-                iconKind: "theme"
-            };
-        default:
-            return {
-                name: lower.charAt(0).toUpperCase() + lower.slice(1),
-                icon: "\u{F0315}",
-                iconKind: "glyph"
-            };
-        }
-    }
-
     function buildCustomSwipeItem(itemId) {
         switch (itemId) {
-        case "time":
-            return {
-                id: itemId,
-                icon: "",
-                iconKind: "glyph",
-                text: timeText
-            };
-        case "date":
-            return {
-                id: itemId,
-                icon: "",
-                iconKind: "glyph",
-                text: dateText
-            };
-        case "battery":
-            if (batteryCapacity < 0)
-                return null;
-            return {
-                id: itemId,
-                kind: "battery",
-                level: Math.max(0, Math.min(100, batteryCapacity)),
-                isCharging: isCharging,
-                icon: "",
-                iconKind: "glyph",
-                text: Math.max(0, batteryCapacity) + "%"
-            };
         case "volume":
             if (currentVolume < 0)
                 return null;
@@ -389,41 +185,6 @@ Item {
                 icon: brightnessStatusIcon(currentBrightness),
                 iconKind: "glyph",
                 text: formatPercentText(currentBrightness)
-            };
-        case "workspace":
-            return {
-                id: itemId,
-                icon: "",
-                iconKind: "glyph",
-                text: "Workspace " + currentWorkspace
-            };
-        case "app":
-            if (currentActiveApp === "")
-                return null;
-            const appInfo = resolveApp(currentActiveApp);
-            return {
-                id: itemId,
-                icon: appInfo.icon,
-                iconKind: appInfo.iconKind,
-                text: appInfo.name
-            };
-        case "cpu":
-            if (currentCpuUsage < 0)
-                return null;
-            return {
-                id: itemId,
-                icon: statusIcon("cpu"),
-                iconKind: "glyph",
-                text: formatPercentText(currentCpuUsage)
-            };
-        case "ram":
-            if (currentRamUsage < 0)
-                return null;
-            return {
-                id: itemId,
-                icon: statusIcon("ram"),
-                iconKind: "glyph",
-                text: _ramUsedGb.toFixed(1) + "/" + _ramTotalGb.toFixed(0) + "GB"
             };
         default:
             return null;
@@ -463,13 +224,13 @@ Item {
         customLeftItems = nextItems;
     }
 
-    Timer {
+    Qml.Timer {
         id: bluetoothVolumeSuppressionTimer
         interval: 2000
         onTriggered: root._bluetoothVolumeSuppressed = false
     }
 
-    Timer {
+    Qml.Timer {
         id: volumeDebounce
         interval: 16
         onTriggered: {
@@ -483,7 +244,7 @@ Item {
         }
     }
 
-    Timer {
+    Qml.Timer {
         id: chargeNotificationDebounce
         interval: 2000
         repeat: false
@@ -502,19 +263,10 @@ Item {
         }
     }
 
-    Timer {
+    Qml.Timer {
         id: brightnessDebounce
         interval: 16
         onTriggered: root.transientRequested(root.brightnessStatusIcon(root._pendingBrightnessValue), root._pendingBrightnessValue, "")
-    }
-
-    Timer {
-        id: systemStatsPollTimer
-        interval: 1000
-        repeat: true
-        running: root.monitorFocused && root.usesSystemStatsModule
-        triggeredOnStart: true
-        onTriggered: SystemServices.requestSystemStats()
     }
 
     Connections {
@@ -530,13 +282,6 @@ Item {
                 return;
             root.currentVolume = root.clamp01(value);
             root.isMuted = muted;
-        }
-
-        function onSystemStatsReady(cpuUsage, ramUsage, errorString) {
-            if (errorString !== "")
-                return;
-            if (cpuUsage >= 0)
-                root.currentCpuUsage = root.clamp01(cpuUsage);
         }
 
         function onCavaLevelsChanged() {
@@ -615,19 +360,4 @@ Item {
         }
     }
 
-    Connections {
-        target: Hyprland
-        function onRawEvent(event) {
-            if (!event)
-                return;
-            if (event.name === "activewindow") {
-                const args = event.parse(2);
-                if (args.length >= 1) {
-                    const cls = String(args[0] || "").trim();
-                    if (cls !== "" && cls !== root.currentActiveApp)
-                        root.currentActiveApp = cls.toLowerCase();
-                }
-            }
-        }
-    }
 }

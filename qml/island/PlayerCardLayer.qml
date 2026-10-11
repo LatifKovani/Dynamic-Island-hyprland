@@ -91,13 +91,6 @@ Item {
             p.seek(-p.position);
     }
 
-    Timer {
-        interval: 1000
-        repeat: true
-        running: root.showCondition && root.isPlaying && !!root.activePlayer
-        onTriggered: root.activePlayer.positionChanged()
-    }
-
     anchors.fill: parent
     opacity: showCondition ? 1 : 0
 

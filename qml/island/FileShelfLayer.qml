@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQml as Qml
 import Quickshell
 import IslandBackend
 
@@ -227,21 +228,21 @@ FocusScope {
         suppressOpenReset.restart();
     }
 
-    Timer {
+    Qml.Timer {
         id: reorderCommitReset
         interval: 0
         repeat: false
         onTriggered: root.reorderCommitting = false
     }
 
-    Timer {
+    Qml.Timer {
         id: suppressOpenReset
         interval: 0
         repeat: false
         onTriggered: root.suppressedOpenUri = ""
     }
 
-    Timer {
+    Qml.Timer {
         interval: 16
         repeat: true
         running: root.reorderActive && FileShelf.count > root.visibleCapacity

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQml as Qml
 import IslandBackend
 
 Item {
@@ -201,14 +202,14 @@ Item {
     }
 
     // wttr.in is flaky: try again shortly after a failed fetch.
-    Timer {
+    Qml.Timer {
         id: retryTimer
         interval: 30000
         repeat: false
         onTriggered: root.refresh()
     }
 
-    Timer {
+    Qml.Timer {
         id: refreshTimer
         interval: Math.max(60000, root.refreshInterval)
         running: root.weatherEnabled

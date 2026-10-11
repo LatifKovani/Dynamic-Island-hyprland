@@ -105,24 +105,27 @@ Item {
             p.seek(-p.position);
     }
 
-    Timer {
-        interval: 1000
-        repeat: true
-        running: root.showCondition && root.isPlaying && !!root.activePlayer
-        onTriggered: root.activePlayer.positionChanged()
-    }
-
-    // ---- todo (reads the same database as TodoLayer; only open items, text only) ----
+    // ---- todo (reads the same database as Todo.qml; only open items, text only) ----
     ListModel {
         id: todoModel
+    }
+
+    property var todoDatabase: null
+
+    function todoDb() {
+        if (!todoDatabase) {
+            todoDatabase = LocalStorage.openDatabaseSync("QuickshellTodo", "1.0", "Todo list", 500000);
+            todoDatabase.transaction(function (tx) {
+                tx.executeSql("CREATE TABLE IF NOT EXISTS todos (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT, done INTEGER DEFAULT 0)");
+            });
+        }
+        return todoDatabase;
     }
 
     function loadTodos() {
         todoModel.clear();
         try {
-            const database = LocalStorage.openDatabaseSync("QuickshellTodo", "1.0", "Todo list", 500000);
-            database.transaction(function (tx) {
-                tx.executeSql("CREATE TABLE IF NOT EXISTS todos (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT, done INTEGER DEFAULT 0)");
+            todoDb().transaction(function (tx) {
                 const rs = tx.executeSql("SELECT text FROM todos WHERE done = 0 ORDER BY id");
                 for (let i = 0; i < rs.rows.length; i++)
                     todoModel.append({
@@ -517,7 +520,7 @@ Item {
             }
         }
 
-        // ---- todo button -> add a todo ----
+        // ---- todo button -> Todo tab ----
         Rectangle {
             x: 92
             y: 0
@@ -624,8 +627,8 @@ Item {
             delegate: Item {
                 id: todoRow
 
-                required property int index
                 required property string itemText
+                property int rowIndex: typeof index === "number" ? index : 0
 
                 width: 212
                 height: Math.max(24, todoLabel.implicitHeight + 6)
@@ -636,7 +639,7 @@ Item {
                     width: 3
                     height: todoRow.height - 6
                     radius: 1.5
-                    color: root.todoAccents[todoRow.index % 5]
+                    color: root.todoAccents[todoRow.rowIndex % root.todoAccents.length]
                 }
 
                 Text {
@@ -645,10 +648,18 @@ Item {
                     y: 3
                     width: 198
                     text: todoRow.itemText
-                    color: Qt.rgba(1, 1, 1, 0.9)
+                    color: todoRowArea.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.9)
                     font.family: root.textFontFamily
                     font.pixelSize: 13
                     wrapMode: Text.Wrap
+                }
+
+                MouseArea {
+                    id: todoRowArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.todoRequested()
                 }
             }
         }

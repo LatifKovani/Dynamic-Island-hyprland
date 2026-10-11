@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml as Qml
 import Quickshell
 import Quickshell.Hyprland
 import IslandBackend
@@ -135,7 +136,7 @@ Item {
         refreshTimer.stop();
     }
 
-    Timer {
+    Qml.Timer {
         id: refreshTimer
 
         interval: 90

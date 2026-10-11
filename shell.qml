@@ -217,7 +217,7 @@ Scope {
             shellRoot.forEachWindow(window => {
                 if (!window || !window.islandContainerRef || window.hyprMonitor !== Hyprland.focusedMonitor)
                     return;
-                window.islandContainerRef.toggleNookTab("todo");
+                window.islandContainerRef.toggleTodo();
             });
         }
 
@@ -225,7 +225,7 @@ Scope {
             shellRoot.forEachWindow(window => {
                 if (!window || !window.islandContainerRef || window.hyprMonitor !== Hyprland.focusedMonitor)
                     return;
-                window.islandContainerRef.toggleNookTab("timer");
+                window.islandContainerRef.toggleTimer();
             });
         }
 

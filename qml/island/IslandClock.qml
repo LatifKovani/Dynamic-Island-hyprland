@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml as Qml
 
 Item {
     id: root
@@ -24,7 +25,7 @@ Item {
 
     onUse24hChanged: clockTimer.restart()
 
-    Timer {
+    Qml.Timer {
         id: clockTimer
 
         running: true

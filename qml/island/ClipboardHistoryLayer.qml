@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQml as Qml
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
@@ -61,7 +62,7 @@ FocusScope {
 
     // The layer-shell keyboard grab lands a moment after the state change,
     // so ask for focus once more shortly after opening.
-    Timer {
+    Qml.Timer {
         id: refocusTimer
         interval: 80
         repeat: false
@@ -236,7 +237,7 @@ FocusScope {
         return type === "text" ? "Text" : type.charAt(0).toUpperCase() + type.slice(1);
     }
 
-    Timer {
+    Qml.Timer {
         id: holdDeleteTimer
         property string entryId: ""
         interval: 160
@@ -248,7 +249,7 @@ FocusScope {
         }
     }
 
-    Timer {
+    Qml.Timer {
         id: removeTimer
         property string entryId: ""
         interval: 200
