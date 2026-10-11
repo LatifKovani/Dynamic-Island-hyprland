@@ -116,7 +116,7 @@ PanelWindow {
     implicitHeight: root.overviewVisible ? Math.max(Math.ceil(4 + root.connectivityDetailHeight + 12), Math.ceil(4 + root.overviewCapsuleHeight + 8), Math.ceil(root.controlCenterWindowHeight)) : Math.max(Math.ceil(4 + root.connectivityDetailHeight + 12), Math.ceil(root.controlCenterWindowHeight))
     exclusiveZone: 45
     aboveWindows: true
-    focusable: islandContainer.appLauncherLayerVisible || islandContainer.polkitAuthLayerVisible || islandContainer.wallpaperPickerLayerVisible || islandContainer.clipboardHistoryLayerVisible || islandContainer.monthCalendarLayerVisible || islandContainer.weatherLayerVisible || (islandContainer.fileShelfLayerVisible && islandContainer.fileShelfOpenedManually) || (root.monitorFocused && (root.overviewVisible || root.connectivityPromptActive || islandContainer.powerMenuLayerVisible || (islandContainer.expandedLayerVisible && !islandContainer.expandedByPlayerAutoOpen)))
+    focusable: islandContainer.appLauncherLayerVisible || islandContainer.polkitAuthLayerVisible || islandContainer.wallpaperPickerLayerVisible || islandContainer.clipboardHistoryLayerVisible || islandContainer.monthCalendarLayerVisible || islandContainer.weatherLayerVisible || islandContainer.todoLayerVisible || islandContainer.timerLayerVisible || (islandContainer.fileShelfLayerVisible && islandContainer.fileShelfOpenedManually) || (root.monitorFocused && (root.overviewVisible || root.connectivityPromptActive || islandContainer.powerMenuLayerVisible || islandContainer.todoLayerVisible || islandContainer.timerLayerVisible || (islandContainer.expandedLayerVisible && !islandContainer.expandedByPlayerAutoOpen)))
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: {
         if (islandContainer.wallpaperPickerLayerVisible || islandContainer.clipboardHistoryLayerVisible || islandContainer.monthCalendarLayerVisible || islandContainer.weatherLayerVisible || (islandContainer.fileShelfLayerVisible && islandContainer.fileShelfOpenedManually))
@@ -125,7 +125,7 @@ PanelWindow {
             return WlrKeyboardFocus.None;
         if (islandContainer.appLauncherLayerVisible || islandContainer.powerMenuLayerVisible || islandContainer.polkitAuthLayerVisible)
             return WlrKeyboardFocus.Exclusive;
-        if (root.overviewVisible || root.connectivityPromptActive || (islandContainer.expandedLayerVisible && !islandContainer.expandedByPlayerAutoOpen))
+        if (root.overviewVisible || root.connectivityPromptActive || islandContainer.todoLayerVisible || islandContainer.timerLayerVisible || (islandContainer.expandedLayerVisible && !islandContainer.expandedByPlayerAutoOpen))
             return WlrKeyboardFocus.OnDemand;
         return WlrKeyboardFocus.None;
     }
@@ -399,7 +399,7 @@ PanelWindow {
     FocusScope {
         id: islandContainer
         anchors.fill: parent
-        focus: root.monitorFocused && (root.overviewVisible || root.connectivityPromptActive || islandContainer.appLauncherLayerVisible || islandContainer.powerMenuLayerVisible)
+        focus: root.monitorFocused && (root.overviewVisible || root.connectivityPromptActive || islandContainer.appLauncherLayerVisible || islandContainer.powerMenuLayerVisible || islandContainer.todoLayerVisible || islandContainer.timerLayerVisible)
 
         property real lockUnlockCapsuleWidth: 170
         property bool lockUnlockResetting: false
