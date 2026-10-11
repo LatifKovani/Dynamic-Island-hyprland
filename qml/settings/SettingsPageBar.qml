@@ -34,14 +34,6 @@ SettingsPage {
                 onToggled: v => UiSettings.showStatusCircle = v
             }
         }
-        SettingsRow {
-            title: "Album art circle"
-            description: "Shown to the left of the pill while a player is open"
-            SettingsSwitch {
-                checked: UiSettings.showAlbumCircle
-                onToggled: v => UiSettings.showAlbumCircle = v
-            }
-        }
         SettingsSlider {
             title: "Circle size"
             from: 24

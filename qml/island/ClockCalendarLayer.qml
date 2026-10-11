@@ -12,6 +12,9 @@ Item {
     property color accentColor: StyleTokens.success
     property color clockColor: "white"
     property color weekendColor: "#ff6b6b"
+    // y of the clock's centre line and gap under the strip (defaults match the old small pill)
+    property int clockCenterY: 28
+    property int stripBottomMargin: 12
 
     // Emitted when a day in the strip is clicked (month is 0-based, like Date).
     signal dayClicked(int year, int month, int day)
@@ -54,8 +57,8 @@ Item {
 
     Text {
         id: clockText
-        anchors.top: parent.top
-        anchors.topMargin: 14
+        anchors.verticalCenter: parent.top
+        anchors.verticalCenterOffset: root.clockCenterY
         anchors.horizontalCenter: parent.horizontalCenter
         text: root.timeText
         color: root.clockColor
@@ -68,7 +71,7 @@ Item {
 
     Row {
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 12
+        anchors.bottomMargin: root.stripBottomMargin
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 0
 

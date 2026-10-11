@@ -1,0 +1,1302 @@
+diff -ruN a/DynamicIslandWindow.qml b/DynamicIslandWindow.qml
+--- a/DynamicIslandWindow.qml	2026-10-11 09:30:39.606321527 +0000
++++ b/DynamicIslandWindow.qml	2026-10-11 09:30:39.851105601 +0000
+@@ -75,13 +75,6 @@
+         }
+         Region {
+             intersection: Intersection.Combine
+-            x: Math.floor(albumCircle.x - UiSettings.circleHoverShift)
+-            y: Math.floor(albumCircle.y)
+-            width: albumCircle.visible ? Math.ceil(albumCircle.width + UiSettings.circleHoverShift) : 0
+-            height: albumCircle.visible ? Math.ceil(albumCircle.height + UiSettings.circleHoverDrop) : 0
+-        }
+-        Region {
+-            intersection: Intersection.Combine
+             x: Math.floor(playerCard.x)
+             y: Math.floor(playerCard.y)
+             width: playerCard.visible ? Math.ceil(playerCard.width) : 0
+@@ -410,6 +403,7 @@
+         property string osdCustomText: ""
+         property int currentWs: root.currentMonitorWorkspaceId > 0 ? root.currentMonitorWorkspaceId : 1
+         property bool playerProgressDragging: false
++        property string pendingNookTab: ""
+         readonly property var controlCenterRef: controlCenterLoader.item
+ 
+         readonly property int batteryCapacity: systemState.batteryCapacity
+@@ -495,7 +489,6 @@
+         readonly property bool fileShelfCanAutoOpen: fileShelfIdleState
+         readonly property bool smallPillState: islandState === "normal" || islandState === "custom" || islandState === "lyrics" || islandState === "calendar" || islandState === "split" || islandState === "long_capsule"
+         readonly property bool statusCircleVisible: !root.overviewVisible && ((smallPillState && UiSettings.showStatusCircle) || (islandState === "control_center" && !root.anyConnectivityDetailMounted))
+-        readonly property bool albumCircleVisible: !root.overviewVisible && UiSettings.showAlbumCircle && smallPillState && activePlayer !== null && !playerCardOpen
+         readonly property bool playerCardAllowed: !root.overviewVisible && (smallPillState || islandState === "notification" || islandState === "bluetooth_expanded")
+         readonly property bool playerCardVisible: playerCardOpen && playerCardAllowed
+         readonly property string circleArtSource: preloadedArtReady && artPreloader.source ? artPreloader.source : currentArtUrl
+@@ -547,6 +540,11 @@
+             }
+         }
+ 
++        onExpandedLayerVisibleChanged: {
++            if (!expandedLayerVisible)
++                pendingNookTab = "";
++        }
++
+         onFileShelfLayerVisibleChanged: {
+             if (!fileShelfLayerVisible)
+                 fileShelfOpenedManually = false;
+@@ -676,6 +674,11 @@
+                 return;
+         }
+ 
++        // The main pill no longer opens the media player on click (the album circle is gone).
++        function pillClickAction(actionName) {
++            return actionName === "toggleExpandedPlayer" || actionName === "openExpandedPlayer" ? "none" : actionName;
++        }
++
+         function handleConfiguredClickAction(actionName) {
+             switch (actionName) {
+             case "":
+@@ -1160,7 +1163,7 @@
+         }
+ 
+         function cardLive() {
+-            return albumCircle.hovered || playerCardHoverHandler.hovered || playerCardPressed || playerProgressDragging;
++            return playerCardHoverHandler.hovered || playerCardPressed || playerProgressDragging;
+         }
+ 
+         function controlCenterLive() {
+@@ -1214,14 +1217,6 @@
+                 cardCloseTimer.restart();
+             }
+ 
+-            // 2b) album circle: bounces right away, the player card opens after the hover delay
+-            if (albumCircle.hovered && albumCircleVisible && !playerCardOpen && UiSettings.hoverPlayerCard) {
+-                if (!albumHoverOpenTimer.running)
+-                    albumHoverOpenTimer.start();
+-            } else {
+-                albumHoverOpenTimer.stop();
+-            }
+-
+             // 3) control center: the status circle bounces right away, the control center opens
+             // after the hover delay; once open it closes again after the pointer leaves
+             if (statusCircle.hovered && statusCircleVisible && smallPillState && islandState !== "control_center" && UiSettings.hoverControlCenter) {
+@@ -1249,6 +1244,7 @@
+         }
+ 
+         function showNookTab(tab) {
++            pendingNookTab = tab;
+             showExpandedPlayer(false);
+             if (expandedPlayerLoader.item)
+                 expandedPlayerLoader.item.activeTab = tab;
+@@ -1489,14 +1485,6 @@
+             onTriggered: islandContainer.openControlCenterByHover()
+         }
+         Timer {
+-            id: albumHoverOpenTimer
+-            interval: UiSettings.hoverOpenDelay
+-            onTriggered: {
+-                if (albumCircle.hovered && islandContainer.albumCircleVisible && !islandContainer.playerCardOpen)
+-                    islandContainer.openPlayerCard(false);
+-            }
+-        }
+-        Timer {
+             id: pillHoverOpenTimer
+             interval: UiSettings.hoverOpenDelay
+             onTriggered: {
+@@ -1684,40 +1672,12 @@
+             Component.onCompleted: WifiController.refreshState()
+         }
+ 
+-        AlbumCircle {
+-            id: albumCircle
+-            z: 5
+-            width: islandContainer.circleSize
+-            height: islandContainer.circleSize
+-            x: mainCapsule.x - islandContainer.circleGap - width
+-            y: 4 + (islandContainer.restHeight - height) / 2
+-            iconFontFamily: root.iconFontFamily
+-            artSource: islandContainer.circleArtSource
+-            hoverDrop: UiSettings.circleHoverDrop
+-            hoverShiftX: -UiSettings.circleHoverShift
+-            receded: islandContainer.pillHovered
+-            recedeShiftX: -UiSettings.circleRecedeShift
+-            recedeScale: UiSettings.circleRecedeScale
+-            reduceMotion: UiSettings.reduceMotion
+-            opacity: islandContainer.albumCircleVisible ? 1 : 0
+-            visible: opacity > 0.01
+-            enabled: islandContainer.albumCircleVisible
+-            Behavior on opacity {
+-                NumberAnimation {
+-                    duration: UiSettings.reduceMotion ? 0 : UiSettings.circleFade
+-                    easing.type: Easing.OutQuad
+-                }
+-            }
+-            onClicked: islandContainer.openPlayerCard(false)
+-            onHoveredChanged: islandContainer.hoverChanged()
+-        }
+-
+         Item {
+             id: fileShelfBubble
+             readonly property int bubbleSize: 36
+             width: bubbleSize
+             height: bubbleSize
+-            x: Math.min(mainCapsule.x, albumCircle.visible ? albumCircle.x : mainCapsule.x) - islandContainer.circleGap - width
++            x: mainCapsule.x - islandContainer.circleGap - width
+             y: 4 + (islandContainer.restHeight - height) / 2
+             z: 6
+             visible: islandContainer.fileShelfBubbleWanted
+@@ -1923,7 +1883,7 @@
+                 case "polkit_auth":
+                     return 420;
+                 case "calendar":
+-                    return 230;
++                    return 720;
+                 case "expanded":
+                     return 620;
+                 case "bluetooth_expanded":
+@@ -1961,7 +1921,7 @@
+                 case "polkit_auth":
+                     return 260;
+                 case "calendar":
+-                    return 112;
++                    return 220;
+                 case "expanded":
+                     return 192;
+                 case "bluetooth_expanded":
+@@ -2248,12 +2208,12 @@
+                     }
+                     if (mouse.button === userConfig.mouseButton(userConfig.dynamicIslandPrimaryButton)) {
+                         preparedOverviewOnPress = false;
+-                        islandContainer.handleConfiguredClickAction(userConfig.dynamicIslandPrimaryAction);
++                        islandContainer.handleConfiguredClickAction(islandContainer.pillClickAction(userConfig.dynamicIslandPrimaryAction));
+                         return;
+                     }
+                     if (mouse.button === userConfig.mouseButton(userConfig.dynamicIslandSecondaryButton)) {
+                         preparedOverviewOnPress = false;
+-                        islandContainer.handleConfiguredClickAction(userConfig.dynamicIslandSecondaryAction);
++                        islandContainer.handleConfiguredClickAction(islandContainer.pillClickAction(userConfig.dynamicIslandSecondaryAction));
+                     }
+                 }
+             }
+@@ -2455,6 +2415,7 @@
+                         iconFontFamily: root.iconFontFamily
+                         textFontFamily: root.textFontFamily
+                         showCondition: islandContainer.expandedLayerVisible
++                        initialTab: islandContainer.pendingNookTab !== "" ? islandContainer.pendingNookTab : "nook"
+                         onControlPressed: islandContainer.suppressCapsuleClick()
+                         onSettingsPressed: islandContainer.showControlCenter()
+                         onProgressDraggingChanged: islandContainer.playerProgressDragging = progressDragging
+@@ -2469,13 +2430,26 @@
+                 asynchronous: false
+                 visible: active
+                 sourceComponent: Component {
+-                    ClockCalendarLayer {
++                    MainPillLayer {
+                         timeText: timeObj.currentTime
+                         heroFontFamily: root.heroFontFamily
+                         textFontFamily: root.textFontFamily
++                        iconFontFamily: root.iconFontFamily
+                         showCondition: islandContainer.calendarLayerVisible
+                         visibleDays: UiSettings.calendarDays
++                        activePlayer: islandContainer.activePlayer
++                        artSource: islandContainer.circleArtSource
++                        currentTrack: islandContainer.currentTrack
++                        currentArtist: islandContainer.currentArtist
++                        trackProgress: islandContainer.trackProgress
++                        timePlayed: islandContainer.timePlayed
++                        timeTotal: islandContainer.timeTotal
++                        batteryCapacity: islandContainer.batteryCapacity
++                        isCharging: islandContainer.isCharging
+                         onDayClicked: (year, month, day) => islandContainer.showMonthCalendar(year, month, day)
++                        onTimerRequested: islandContainer.showNookTab("timer")
++                        onTodoRequested: islandContainer.showNookTab("todo")
++                        onLockRequested: islandContainer.showPowerMenu()
+                     }
+                 }
+             }
+diff -ruN a/qml/island/AlbumCircle.qml b/qml/island/AlbumCircle.qml
+--- a/qml/island/AlbumCircle.qml	2026-10-11 09:30:39.841074051 +0000
++++ b/qml/island/AlbumCircle.qml	1970-01-01 00:00:00.000000000 +0000
+@@ -1,101 +0,0 @@
+-import QtQuick
+-import Quickshell.Widgets
+-
+-// Left-hand circle: album art of the active player. Hovering it opens the player card after a
+-// delay (handled by the window); until then the circle bounces down and a bit to the left to show
+-// "this is what you're about to open". Only the drawing moves: the item and its hit area stay
+-// put (the hit area is stretched into the bounce area), so the hover never flickers.
+-Item {
+-    id: root
+-
+-    signal clicked
+-
+-    property string artSource: ""
+-    property string iconFontFamily: ""
+-    property real hoverDrop: 4
+-    property real hoverShiftX: -3
+-    property bool reduceMotion: false
+-    // while the pointer is on the main pill the circles step back: a bit further out and smaller
+-    property bool receded: false
+-    property real recedeShiftX: 0
+-    property real recedeScale: 0.88
+-    readonly property bool hovered: mouseArea.containsMouse
+-
+-    width: 34
+-    height: 34
+-
+-    Item {
+-        id: body
+-        width: root.width
+-        height: root.height
+-        x: root.hovered ? root.hoverShiftX : (root.receded ? root.recedeShiftX : 0)
+-        y: root.hovered ? root.hoverDrop : 0
+-        scale: mouseArea.pressed ? 0.92 : (root.receded && !root.hovered ? root.recedeScale : 1.0)
+-
+-        Behavior on x {
+-            NumberAnimation {
+-                duration: root.reduceMotion ? 0 : (root.hovered ? 300 : 200)
+-                easing.type: root.hovered ? Easing.OutBack : Easing.OutCubic
+-                easing.overshoot: 2.4
+-            }
+-        }
+-        Behavior on y {
+-            NumberAnimation {
+-                duration: root.reduceMotion ? 0 : (root.hovered ? 300 : 200)
+-                easing.type: root.hovered ? Easing.OutBack : Easing.OutCubic
+-                easing.overshoot: 2.4
+-            }
+-        }
+-        Behavior on scale {
+-            NumberAnimation {
+-                duration: root.reduceMotion ? 0 : 220
+-                easing.type: Easing.OutCubic
+-            }
+-        }
+-
+-        Rectangle {
+-            anchors.fill: parent
+-            radius: width / 2
+-            color: "#1c1c1e"
+-        }
+-
+-        ClippingRectangle {
+-            anchors.fill: parent
+-            anchors.margins: 2
+-            radius: width / 2
+-            color: "transparent"
+-
+-            Image {
+-                id: art
+-                anchors.fill: parent
+-                source: root.artSource
+-                sourceSize: Qt.size(96, 96)
+-                fillMode: Image.PreserveAspectCrop
+-                smooth: true
+-                asynchronous: true
+-                cache: true
+-            }
+-        }
+-
+-        Text {
+-            anchors.centerIn: parent
+-            visible: art.status !== Image.Ready
+-            text: ""
+-            font.family: root.iconFontFamily
+-            font.pixelSize: 13
+-            color: "white"
+-            opacity: 0.6
+-        }
+-    }
+-
+-    MouseArea {
+-        id: mouseArea
+-        anchors.fill: parent
+-        anchors.leftMargin: -Math.max(0, -root.hoverShiftX)
+-        anchors.rightMargin: -Math.max(0, root.hoverShiftX)
+-        anchors.bottomMargin: -root.hoverDrop
+-        hoverEnabled: true
+-        cursorShape: Qt.PointingHandCursor
+-        onClicked: root.clicked()
+-    }
+-}
+diff -ruN a/qml/island/ClockCalendarLayer.qml b/qml/island/ClockCalendarLayer.qml
+--- a/qml/island/ClockCalendarLayer.qml	2026-10-11 09:30:39.842965993 +0000
++++ b/qml/island/ClockCalendarLayer.qml	2026-10-11 09:30:39.856632063 +0000
+@@ -12,6 +12,9 @@
+     property color accentColor: StyleTokens.success
+     property color clockColor: "white"
+     property color weekendColor: "#ff6b6b"
++    // y of the clock's centre line and gap under the strip (defaults match the old small pill)
++    property int clockCenterY: 28
++    property int stripBottomMargin: 12
+ 
+     // Emitted when a day in the strip is clicked (month is 0-based, like Date).
+     signal dayClicked(int year, int month, int day)
+@@ -54,8 +57,8 @@
+ 
+     Text {
+         id: clockText
+-        anchors.top: parent.top
+-        anchors.topMargin: 14
++        anchors.verticalCenter: parent.top
++        anchors.verticalCenterOffset: root.clockCenterY
+         anchors.horizontalCenter: parent.horizontalCenter
+         text: root.timeText
+         color: root.clockColor
+@@ -68,7 +71,7 @@
+ 
+     Row {
+         anchors.bottom: parent.bottom
+-        anchors.bottomMargin: 12
++        anchors.bottomMargin: root.stripBottomMargin
+         anchors.horizontalCenter: parent.horizontalCenter
+         spacing: 0
+ 
+diff -ruN a/qml/island/MainPillLayer.qml b/qml/island/MainPillLayer.qml
+--- a/qml/island/MainPillLayer.qml	1970-01-01 00:00:00.000000000 +0000
++++ b/qml/island/MainPillLayer.qml	2026-10-11 09:30:39.859302629 +0000
+@@ -0,0 +1,656 @@
++import QtQuick
++import QtQuick.LocalStorage
++import Quickshell.Widgets
++import Quickshell.Services.Mpris
++import IslandBackend
++
++// Hover state of the main pill (720 x 220), 20 px left padding, 12 px right padding, three columns:
++//   left   (x 20)  - system analytics (CPU / Memory / Storage), stacked vertically
++//   middle (x 188) - clock, day strip, compact media player under the calendar
++//   right  (x 496) - battery + timer + todo + lock, then the "Up Next" todo list
++Item {
++    id: root
++
++    property bool showCondition: false
++    property string timeText: ""
++    property int visibleDays: 5
++    property string iconFontFamily: ""
++    property string textFontFamily: ""
++    property string heroFontFamily: ""
++
++    property var activePlayer: null
++    property string artSource: ""
++    property string currentTrack: ""
++    property string currentArtist: ""
++    property real trackProgress: 0
++    property string timePlayed: "0:00"
++    property string timeTotal: "0:00"
++
++    property int batteryCapacity: 0
++    property bool isCharging: false
++
++    // month is 0-based, like Date
++    signal dayClicked(int year, int month, int day)
++    signal timerRequested
++    signal todoRequested
++    signal lockRequested
++
++    readonly property bool isPlaying: activePlayer && activePlayer.playbackState === MprisPlaybackState.Playing
++    readonly property var todoAccents: ["#c24bff", "#30d158", "#0a84ff", "#ff9f0a", "#ff453a"]
++    property real dragProgress: 0
++
++    anchors.fill: parent
++    opacity: showCondition ? 1 : 0
++
++    Behavior on opacity {
++        NumberAnimation {
++            duration: root.showCondition ? 300 : 150
++            easing.type: Easing.InOutQuad
++        }
++    }
++
++    // ---- media helpers (same behaviour as PlayerCardLayer) ----
++    readonly property real trackLength: {
++        const p = activePlayer;
++        if (!p)
++            return 0;
++        const l = Number(p.length) || 0;
++        if (l > 0)
++            return l;
++        const m = p.metadata ? Number(p.metadata["mpris:length"]) : 0;
++        return m > 0 ? m / 1000000 : 0;
++    }
++
++    function formatSeconds(value) {
++        const s = Math.max(0, Math.floor(Number(value) || 0));
++        return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
++    }
++
++    function seekToFraction(f) {
++        const p = activePlayer;
++        if (!p || trackLength <= 0 || !p.canSeek)
++            return;
++        const target = Math.max(0, Math.min(trackLength, f * trackLength));
++        if (p.positionSupported)
++            p.position = target;
++        else
++            p.seek(target - p.position);
++    }
++
++    function togglePlayback() {
++        if (!activePlayer || !activePlayer.canControl)
++            return;
++        if (activePlayer.canTogglePlaying) {
++            activePlayer.togglePlaying();
++            return;
++        }
++        if (activePlayer.playbackState === MprisPlaybackState.Playing) {
++            if (activePlayer.canPause)
++                activePlayer.pause();
++            return;
++        }
++        if (activePlayer.canPlay)
++            activePlayer.play();
++    }
++
++    function goPrevious() {
++        const p = activePlayer;
++        if (!p)
++            return;
++        if (p.canGoPrevious)
++            p.previous();
++        else if (p.canSeek && p.positionSupported)
++            p.position = 0;
++        else if (p.canSeek)
++            p.seek(-p.position);
++    }
++
++    Timer {
++        interval: 1000
++        repeat: true
++        running: root.showCondition && root.isPlaying && !!root.activePlayer
++        onTriggered: root.activePlayer.positionChanged()
++    }
++
++    // ---- todo (reads the same database as TodoLayer; only open items, text only) ----
++    ListModel {
++        id: todoModel
++    }
++
++    function loadTodos() {
++        todoModel.clear();
++        try {
++            const database = LocalStorage.openDatabaseSync("QuickshellTodo", "1.0", "Todo list", 500000);
++            database.transaction(function (tx) {
++                tx.executeSql("CREATE TABLE IF NOT EXISTS todos (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT, done INTEGER DEFAULT 0)");
++                const rs = tx.executeSql("SELECT text FROM todos WHERE done = 0 ORDER BY id");
++                for (let i = 0; i < rs.rows.length; i++)
++                    todoModel.append({
++                        itemText: rs.rows.item(i).text
++                    });
++            });
++        } catch (e) {
++            console.log("[MainPillLayer] could not read todos:", e);
++        }
++    }
++
++    Component.onCompleted: loadTodos()
++    onShowConditionChanged: {
++        if (showCondition)
++            loadTodos();
++    }
++
++    // ================= left column: system analytics =================
++    Item {
++        x: 20
++        y: 20
++        width: 140
++        height: 180
++
++        SystemAnalytics {
++            x: 0
++            y: 0
++            active: root.showCondition
++            iconFontFamily: root.iconFontFamily
++            textFontFamily: root.textFontFamily
++        }
++    }
++
++    // ================= middle: clock + day strip + media player =================
++    // clock centre sits on y = 36 (same centre line as the battery row), strip top on y = 58,
++    // media player top on y = 124
++    Item {
++        x: 188
++        y: 0
++        width: 280
++        height: 220
++
++        ClockCalendarLayer {
++            timeText: root.timeText
++            heroFontFamily: root.heroFontFamily
++            textFontFamily: root.textFontFamily
++            showCondition: root.showCondition
++            visibleDays: root.visibleDays
++            accentColor: "#9ecbff"
++            clockCenterY: 36
++            stripBottomMargin: 118
++            onDayClicked: (year, month, day) => root.dayClicked(year, month, day)
++        }
++
++        // ---- media player (art, title + artist, progress with times, small controls) ----
++        Item {
++            x: 0
++            y: 124
++            width: 280
++            height: 52
++
++            ClippingRectangle {
++                x: 0
++                y: 4
++                width: 44
++                height: 44
++                radius: 22
++                color: "#2a2a2a"
++
++                Image {
++                    id: artImage
++                    anchors.fill: parent
++                    source: root.activePlayer ? root.artSource : ""
++                    sourceSize: Qt.size(96, 96)
++                    fillMode: Image.PreserveAspectCrop
++                    smooth: true
++                    asynchronous: true
++                    cache: true
++                }
++
++                Text {
++                    anchors.centerIn: parent
++                    visible: artImage.status !== Image.Ready
++                    text: "\uf001"
++                    font.family: root.iconFontFamily
++                    font.pixelSize: 16
++                    color: "white"
++                    opacity: 0.5
++                }
++            }
++
++            Text {
++                id: trackTitle
++                x: 56
++                y: 4
++                width: Math.min(implicitWidth, 84)
++                height: 18
++                text: root.activePlayer && root.currentTrack !== "" ? root.currentTrack : "Not playing"
++                color: root.activePlayer ? "white" : Qt.rgba(1, 1, 1, 0.5)
++                font.family: root.textFontFamily
++                font.pixelSize: 13
++                font.weight: Font.DemiBold
++                elide: Text.ElideRight
++                verticalAlignment: Text.AlignVCenter
++            }
++
++            Text {
++                anchors.left: trackTitle.right
++                anchors.leftMargin: 6
++                y: 4
++                width: Math.max(0, 126 - trackTitle.width)
++                height: 18
++                visible: root.activePlayer && root.currentArtist !== ""
++                text: root.currentArtist
++                color: Qt.rgba(1, 1, 1, 0.5)
++                font.family: root.textFontFamily
++                font.pixelSize: 12
++                elide: Text.ElideRight
++                verticalAlignment: Text.AlignVCenter
++            }
++
++            // progress row
++            Text {
++                x: 56
++                y: 28
++                width: 26
++                height: 14
++                visible: !!root.activePlayer
++                text: seekArea.pressed ? root.formatSeconds(root.dragProgress * root.trackLength) : root.timePlayed
++                color: Qt.rgba(1, 1, 1, 0.45)
++                font.family: root.textFontFamily
++                font.pixelSize: 10
++                verticalAlignment: Text.AlignVCenter
++            }
++
++            Rectangle {
++                x: 86
++                y: 33
++                width: 74
++                height: 3
++                radius: 1.5
++                color: Qt.rgba(1, 1, 1, 0.16)
++                opacity: root.activePlayer ? 1 : 0.5
++
++                Rectangle {
++                    x: 0
++                    y: 0
++                    width: 74 * Math.max(0, Math.min(1, seekArea.pressed ? root.dragProgress : root.trackProgress))
++                    height: 3
++                    radius: 1.5
++                    color: "white"
++                }
++            }
++
++            Text {
++                x: 164
++                y: 28
++                width: 26
++                height: 14
++                visible: !!root.activePlayer
++                text: root.timeTotal
++                color: Qt.rgba(1, 1, 1, 0.45)
++                font.family: root.textFontFamily
++                font.pixelSize: 10
++                verticalAlignment: Text.AlignVCenter
++            }
++
++            MouseArea {
++                id: seekArea
++                x: 86
++                y: 25
++                width: 74
++                height: 19
++                enabled: !!root.activePlayer
++                cursorShape: Qt.PointingHandCursor
++                onPressed: m => root.dragProgress = Math.max(0, Math.min(1, m.x / width))
++                onPositionChanged: m => {
++                    if (pressed)
++                        root.dragProgress = Math.max(0, Math.min(1, m.x / width));
++                }
++                onReleased: root.seekToFraction(root.dragProgress)
++            }
++
++            // controls
++            Row {
++                x: 196
++                y: 14
++                width: 84
++                height: 24
++                spacing: 6
++
++                Item {
++                    width: 24
++                    height: 24
++                    opacity: prevButtonArea.enabled ? 1 : 0.3
++                    scale: prevButtonArea.pressed ? 0.88 : 1.0
++
++                    Text {
++                        anchors.centerIn: parent
++                        text: "\uf048"
++                        color: prevButtonArea.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.85)
++                        font.family: root.iconFontFamily
++                        font.pixelSize: 13
++                    }
++
++                    MouseArea {
++                        id: prevButtonArea
++                        anchors.fill: parent
++                        enabled: !!root.activePlayer && (root.activePlayer.canGoPrevious || root.activePlayer.canSeek)
++                        hoverEnabled: true
++                        cursorShape: Qt.PointingHandCursor
++                        onClicked: root.goPrevious()
++                    }
++                }
++
++                Item {
++                    width: 24
++                    height: 24
++                    opacity: playButtonArea.enabled ? 1 : 0.3
++                    scale: playButtonArea.pressed ? 0.88 : 1.0
++
++                    Text {
++                        anchors.centerIn: parent
++                        text: root.isPlaying ? "\uf04c" : "\uf04b"
++                        color: playButtonArea.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.85)
++                        font.family: root.iconFontFamily
++                        font.pixelSize: 13
++                    }
++
++                    MouseArea {
++                        id: playButtonArea
++                        anchors.fill: parent
++                        enabled: !!root.activePlayer
++                        hoverEnabled: true
++                        cursorShape: Qt.PointingHandCursor
++                        onClicked: root.togglePlayback()
++                    }
++                }
++
++                Item {
++                    width: 24
++                    height: 24
++                    opacity: nextButtonArea.enabled ? 1 : 0.3
++                    scale: nextButtonArea.pressed ? 0.88 : 1.0
++
++                    Text {
++                        anchors.centerIn: parent
++                        text: "\uf051"
++                        color: nextButtonArea.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.85)
++                        font.family: root.iconFontFamily
++                        font.pixelSize: 13
++                    }
++
++                    MouseArea {
++                        id: nextButtonArea
++                        anchors.fill: parent
++                        enabled: !!root.activePlayer && root.activePlayer.canGoNext
++                        hoverEnabled: true
++                        cursorShape: Qt.PointingHandCursor
++                        onClicked: {
++                            if (root.activePlayer && root.activePlayer.canGoNext)
++                                root.activePlayer.next();
++                        }
++                    }
++                }
++            }
++        }
++    }
++
++    // ================= right column =================
++    Item {
++        x: 496
++        y: 20
++        width: 212
++        height: 180
++
++        // ---- battery (same look as the control center header) ----
++        Item {
++            x: 0
++            y: 8
++            width: 40
++            height: 17
++
++            visible: root.batteryCapacity >= 0
++
++            readonly property color bodyColor: root.batteryCapacity <= 20 ? StyleTokens.danger : StyleTokens.white
++            readonly property color emptyColor: Qt.rgba(1, 1, 1, 0.56)
++
++            Rectangle {
++                id: batteryBody
++                x: 0
++                y: 0
++                width: 37
++                height: 17
++                radius: 6
++                color: parent.emptyColor
++                clip: true
++
++                Rectangle {
++                    x: 0
++                    y: 0
++                    height: 17
++                    width: Math.max(12, 37 * (root.batteryCapacity / 100.0))
++                    radius: 0
++                    topLeftRadius: 6
++                    bottomLeftRadius: 6
++                    topRightRadius: root.batteryCapacity >= 85 ? 6 : 0
++                    bottomRightRadius: root.batteryCapacity >= 85 ? 6 : 0
++                    color: batteryBody.parent.bodyColor
++
++                    Behavior on width {
++                        NumberAnimation {
++                            duration: 300
++                            easing.type: Easing.OutCubic
++                        }
++                    }
++                }
++
++                Row {
++                    visible: root.isCharging
++                    anchors.centerIn: parent
++                    spacing: 2
++
++                    Text {
++                        text: root.batteryCapacity + ""
++                        color: "black"
++                        font.pixelSize: 12
++                        font.family: root.textFontFamily
++                        font.weight: Font.DemiBold
++                        anchors.verticalCenter: parent.verticalCenter
++                    }
++                    Text {
++                        text: "\uf0e7"
++                        color: "#242424"
++                        font.pixelSize: 11
++                        font.family: root.iconFontFamily
++                        anchors.verticalCenter: parent.verticalCenter
++                    }
++                }
++
++                Text {
++                    visible: !root.isCharging
++                    anchors.centerIn: parent
++                    text: root.batteryCapacity + ""
++                    color: root.batteryCapacity <= 20 ? "white" : "black"
++                    font.pixelSize: 13
++                    font.family: root.textFontFamily
++                    font.weight: root.batteryCapacity <= 20 ? Font.Bold : Font.DemiBold
++                }
++            }
++
++            Rectangle {
++                x: 38
++                y: 6
++                width: 2
++                height: 5
++                radius: 1
++                color: root.batteryCapacity >= 100 ? parent.bodyColor : parent.emptyColor
++            }
++        }
++
++        // ---- timer button -> Pomodoro ----
++        Rectangle {
++            x: 52
++            y: 0
++            width: 32
++            height: 32
++            radius: 16
++            color: timerArea.containsMouse ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.10)
++            scale: timerArea.pressed ? 0.92 : 1.0
++
++            Behavior on color {
++                ColorAnimation {
++                    duration: 120
++                }
++            }
++
++            Text {
++                anchors.centerIn: parent
++                text: "\uf017"
++                color: "white"
++                font.family: root.iconFontFamily
++                font.pixelSize: 14
++            }
++
++            MouseArea {
++                id: timerArea
++                anchors.fill: parent
++                hoverEnabled: true
++                cursorShape: Qt.PointingHandCursor
++                onClicked: root.timerRequested()
++            }
++        }
++
++        // ---- todo button -> add a todo ----
++        Rectangle {
++            x: 92
++            y: 0
++            width: 32
++            height: 32
++            radius: 16
++            color: todoButtonArea.containsMouse ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.10)
++            scale: todoButtonArea.pressed ? 0.92 : 1.0
++
++            Behavior on color {
++                ColorAnimation {
++                    duration: 120
++                }
++            }
++
++            Text {
++                anchors.centerIn: parent
++                text: "\uf0ae"
++                color: "white"
++                font.family: root.iconFontFamily
++                font.pixelSize: 14
++            }
++
++            MouseArea {
++                id: todoButtonArea
++                anchors.fill: parent
++                hoverEnabled: true
++                cursorShape: Qt.PointingHandCursor
++                onClicked: root.todoRequested()
++            }
++        }
++
++        // ---- lock button -> power menu ----
++        Rectangle {
++            x: 132
++            y: 0
++            width: 32
++            height: 32
++            radius: 16
++            color: lockArea.containsMouse ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.10)
++            scale: lockArea.pressed ? 0.92 : 1.0
++
++            Behavior on color {
++                ColorAnimation {
++                    duration: 120
++                }
++            }
++
++            Text {
++                anchors.centerIn: parent
++                text: "\uf023"
++                color: "white"
++                font.family: root.iconFontFamily
++                font.pixelSize: 14
++            }
++
++            MouseArea {
++                id: lockArea
++                anchors.fill: parent
++                hoverEnabled: true
++                cursorShape: Qt.PointingHandCursor
++                onClicked: root.lockRequested()
++            }
++        }
++
++        // ---- Up Next ----
++        Text {
++            x: 0
++            y: 42
++            width: 212
++            height: 16
++            text: "UP NEXT"
++            color: Qt.rgba(1, 1, 1, 0.5)
++            font.family: root.textFontFamily
++            font.pixelSize: 11
++            font.weight: Font.DemiBold
++            font.letterSpacing: 0.8
++            verticalAlignment: Text.AlignVCenter
++        }
++
++        Text {
++            x: 0
++            y: 64
++            width: 212
++            height: 24
++            visible: todoModel.count === 0
++            text: "Nothing up next"
++            color: Qt.rgba(1, 1, 1, 0.35)
++            font.family: root.textFontFamily
++            font.pixelSize: 13
++            verticalAlignment: Text.AlignVCenter
++        }
++
++        ListView {
++            x: 0
++            y: 64
++            width: 212
++            height: 116
++            clip: true
++            spacing: 8
++            boundsBehavior: Flickable.StopAtBounds
++            model: todoModel
++
++            delegate: Item {
++                id: todoRow
++
++                required property int index
++                required property string itemText
++
++                width: 212
++                height: Math.max(24, todoLabel.implicitHeight + 6)
++
++                Rectangle {
++                    x: 0
++                    y: 3
++                    width: 3
++                    height: todoRow.height - 6
++                    radius: 1.5
++                    color: root.todoAccents[todoRow.index % 5]
++                }
++
++                Text {
++                    id: todoLabel
++                    x: 14
++                    y: 3
++                    width: 198
++                    text: todoRow.itemText
++                    color: Qt.rgba(1, 1, 1, 0.9)
++                    font.family: root.textFontFamily
++                    font.pixelSize: 13
++                    wrapMode: Text.Wrap
++                }
++            }
++        }
++    }
++}
+diff -ruN a/qml/island/NookTrayLayer.qml b/qml/island/NookTrayLayer.qml
+--- a/qml/island/NookTrayLayer.qml	2026-10-11 09:30:39.844085181 +0000
++++ b/qml/island/NookTrayLayer.qml	2026-10-11 09:30:39.857669609 +0000
+@@ -22,6 +22,8 @@
+     property bool progressDragging: false
+ 
+     property string activeTab: "nook"
++    // tab shown whenever the tray opens (the window sets it when a specific tab is requested)
++    property string initialTab: "nook"
+ 
+     property int pomodoroTotal: 25 * 60
+     property int pomodoroRemaining: 25 * 60
+@@ -58,7 +60,7 @@
+ 
+     onShowConditionChanged: {
+         if (showCondition)
+-            activeTab = "nook";
++            activeTab = initialTab;
+     }
+ 
+     Row {
+diff -ruN a/qml/island/SystemAnalytics.qml b/qml/island/SystemAnalytics.qml
+--- a/qml/island/SystemAnalytics.qml	1970-01-01 00:00:00.000000000 +0000
++++ b/qml/island/SystemAnalytics.qml	2026-10-11 09:30:39.855841442 +0000
+@@ -0,0 +1,219 @@
++import QtQuick
++import Quickshell.Io
++
++// Compact system analytics for the main pill: CPU, Memory, Storage as a vertical stack (140 x 180).
++// Polls only while `active` is true. One short shell run per poll returns everything.
++Item {
++    id: root
++
++    property bool active: false
++    property string iconFontFamily: ""
++    property string textFontFamily: ""
++
++    // 0..1, -1 until the first reading arrives
++    property real cpu: -1
++    property real memory: -1
++    property real storage: -1
++    property string memoryText: ""
++    property string storageText: ""
++
++    width: 140
++    height: 180
++
++    function gb(value, decimals) {
++        return value.toFixed(decimals);
++    }
++
++    function cpuTimes(line) {
++        const f = line.trim().split(/\s+/).slice(1).map(Number);
++        let total = 0;
++        for (let i = 0; i < Math.min(8, f.length); i++)
++            total += f[i] || 0;
++        return {
++            total: total,
++            idle: (f[3] || 0) + (f[4] || 0)
++        };
++    }
++
++    function parseStats(text) {
++        const lines = text.split("\n");
++        if (lines.length < 5)
++            return;
++
++        const a = cpuTimes(lines[0]);
++        const b = cpuTimes(lines[1]);
++        const dTotal = b.total - a.total;
++        if (dTotal > 0)
++            root.cpu = Math.max(0, Math.min(1, 1 - (b.idle - a.idle) / dTotal));
++
++        const memTotalKb = parseInt(lines[2].split(/\s+/)[1]);
++        const memAvailKb = parseInt(lines[3].split(/\s+/)[1]);
++        if (memTotalKb > 0) {
++            const totalGb = memTotalKb / (1024 * 1024);
++            const usedGb = (memTotalKb - memAvailKb) / (1024 * 1024);
++            root.memory = Math.max(0, Math.min(1, usedGb / totalGb));
++            root.memoryText = gb(usedGb, 1) + " / " + Math.round(totalGb) + " GB";
++        }
++
++        const d = lines[4].trim().split(/\s+/).map(Number);
++        if (d.length >= 3 && d[1] + d[2] > 0) {
++            root.storage = Math.max(0, Math.min(1, d[1] / (d[1] + d[2])));
++            const freeGb = d[2] / 1000000000;
++            root.storageText = gb(freeGb, freeGb >= 100 ? 0 : 1) + " GB free";
++        }
++    }
++
++    Process {
++        id: statsProcess
++        command: ["sh", "-c", [
++                'a=$(head -n1 /proc/stat); sleep 0.4; b=$(head -n1 /proc/stat);',
++                'echo "$a"; echo "$b";',
++                "grep -E '^(MemTotal|MemAvailable):' /proc/meminfo;",
++                'df -B1 --output=size,used,avail "$HOME" | tail -n1'
++            ].join(" ")]
++        running: false
++        stdout: StdioCollector {
++            onStreamFinished: root.parseStats(text)
++        }
++    }
++
++    Timer {
++        interval: 2500
++        repeat: true
++        triggeredOnStart: true
++        running: root.active
++        onTriggered: {
++            if (!statsProcess.running)
++                statsProcess.running = true;
++        }
++    }
++
++    Column {
++        x: 0
++        y: 0
++        width: 140
++        height: 180
++        spacing: 6
++
++        Repeater {
++            model: [
++                {
++                    name: "CPU",
++                    glyph: "\uf2db",
++                    color: "#30d158",
++                    value: root.cpu,
++                    sub: "Usage"
++                },
++                {
++                    name: "Memory",
++                    glyph: "\uf538",
++                    color: "#0a84ff",
++                    value: root.memory,
++                    sub: root.memoryText
++                },
++                {
++                    name: "Storage",
++                    glyph: "\uf0a0",
++                    color: "#ff9f0a",
++                    value: root.storage,
++                    sub: root.storageText
++                }
++            ]
++
++            delegate: Item {
++                id: cell
++
++                required property var modelData
++
++                width: 140
++                height: 56
++
++                Canvas {
++                    id: ring
++                    x: 0
++                    y: 10
++                    width: 36
++                    height: 36
++                    antialiasing: true
++
++                    property real value: cell.modelData.value
++                    property color ringColor: cell.modelData.color
++
++                    onValueChanged: requestPaint()
++                    onRingColorChanged: requestPaint()
++                    Component.onCompleted: requestPaint()
++
++                    onPaint: {
++                        const ctx = getContext("2d");
++                        ctx.reset();
++                        ctx.lineWidth = 4;
++                        ctx.lineCap = "round";
++                        ctx.strokeStyle = "rgba(255,255,255,0.12)";
++                        ctx.beginPath();
++                        ctx.arc(18, 18, 15, 0, Math.PI * 2);
++                        ctx.stroke();
++                        if (value > 0.001) {
++                            ctx.strokeStyle = ringColor;
++                            ctx.beginPath();
++                            ctx.arc(18, 18, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, value));
++                            ctx.stroke();
++                        }
++                    }
++                }
++
++                Text {
++                    x: 0
++                    y: 10
++                    width: 36
++                    height: 36
++                    text: cell.modelData.glyph
++                    color: cell.modelData.color
++                    font.family: root.iconFontFamily
++                    font.pixelSize: 12
++                    horizontalAlignment: Text.AlignHCenter
++                    verticalAlignment: Text.AlignVCenter
++                }
++
++                Text {
++                    x: 46
++                    y: 2
++                    width: 94
++                    height: 14
++                    text: cell.modelData.name
++                    color: Qt.rgba(1, 1, 1, 0.6)
++                    font.family: root.textFontFamily
++                    font.pixelSize: 11
++                    font.weight: Font.DemiBold
++                    elide: Text.ElideRight
++                    verticalAlignment: Text.AlignVCenter
++                }
++
++                Text {
++                    x: 46
++                    y: 16
++                    width: 94
++                    height: 22
++                    text: cell.modelData.value >= 0 ? Math.round(cell.modelData.value * 100) + "%" : "--"
++                    color: "white"
++                    font.family: root.textFontFamily
++                    font.pixelSize: 16
++                    font.weight: Font.Bold
++                    verticalAlignment: Text.AlignVCenter
++                }
++
++                Text {
++                    x: 46
++                    y: 38
++                    width: 94
++                    height: 14
++                    text: cell.modelData.sub
++                    color: Qt.rgba(1, 1, 1, 0.45)
++                    font.family: root.textFontFamily
++                    font.pixelSize: 10
++                    elide: Text.ElideRight
++                    verticalAlignment: Text.AlignVCenter
++                }
++            }
++        }
++    }
++}
+diff -ruN a/qml/settings/SettingsPageBar.qml b/qml/settings/SettingsPageBar.qml
+--- a/qml/settings/SettingsPageBar.qml	2026-10-11 09:30:39.846802147 +0000
++++ b/qml/settings/SettingsPageBar.qml	2026-10-11 09:30:39.860097675 +0000
+@@ -34,14 +34,6 @@
+                 onToggled: v => UiSettings.showStatusCircle = v
+             }
+         }
+-        SettingsRow {
+-            title: "Album art circle"
+-            description: "Shown to the left of the pill while a player is open"
+-            SettingsSwitch {
+-                checked: UiSettings.showAlbumCircle
+-                onToggled: v => UiSettings.showAlbumCircle = v
+-            }
+-        }
+         SettingsSlider {
+             title: "Circle size"
+             from: 24
+diff -ruN a/qml/settings/UiSettings.qml b/qml/settings/UiSettings.qml
+--- a/qml/settings/UiSettings.qml	2026-10-11 09:30:39.848204507 +0000
++++ b/qml/settings/UiSettings.qml	2026-10-11 09:30:39.861387268 +0000
+@@ -17,7 +17,6 @@
+     property alias restWidth: store.restWidth
+     property alias restHeight: store.restHeight
+     property alias showStatusCircle: store.showStatusCircle
+-    property alias showAlbumCircle: store.showAlbumCircle
+     property alias circleSize: store.circleSize
+     property alias circleGap: store.circleGap
+ 
+@@ -96,7 +95,6 @@
+         store.restWidth = 124;
+         store.restHeight = 34;
+         store.showStatusCircle = true;
+-        store.showAlbumCircle = true;
+         store.circleSize = 34;
+         store.circleGap = 14;
+         store.hoverCalendar = true;
+@@ -197,7 +195,6 @@
+             property real restWidth: 124
+             property real restHeight: 34
+             property bool showStatusCircle: true
+-            property bool showAlbumCircle: true
+             property real circleSize: 34
+             property real circleGap: 14
+ 

@@ -22,6 +22,8 @@ Item {
     property bool progressDragging: false
 
     property string activeTab: "nook"
+    // tab shown whenever the tray opens (the window sets it when a specific tab is requested)
+    property string initialTab: "nook"
 
     property int pomodoroTotal: 25 * 60
     property int pomodoroRemaining: 25 * 60
@@ -58,7 +60,7 @@ Item {
 
     onShowConditionChanged: {
         if (showCondition)
-            activeTab = "nook";
+            activeTab = initialTab;
     }
 
     Row {
