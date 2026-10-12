@@ -75,6 +75,10 @@ Item {
     property string batteryModeError: ""
     property string batteryModeLastCommandOutput: ""
     property int batteryModeRefreshPollsRemaining: 0
+    // "" = main view, "display" / "sound" = detail page inside the capsule
+    property string subPage: ""
+    readonly property bool subPageOpen: subPage !== ""
+    readonly property real subPageContentHeight: 432
     property bool nightLightEnabled: false
     property bool nightLightBusy: false
     property int nightLightTemperature: 4500
@@ -104,7 +108,8 @@ Item {
     signal sliderActivityChanged
 
     // true while a finger / button is held on the brightness or volume slider
-    readonly property bool sliderActive: brightnessCard.pressed || volumeCard.pressed
+    readonly property bool subPageSliderPressed: !!((displayLoader.item && displayLoader.item.sliderPressed) || (soundLoader.item && soundLoader.item.sliderPressed))
+    readonly property bool sliderActive: brightnessCard.pressed || volumeCard.pressed || subPageSliderPressed
     onSliderActiveChanged: sliderActivityChanged()
 
     readonly property real sliderKnobSize: 24
@@ -373,6 +378,33 @@ Item {
         }
     }
 
+    // Called by the Display page while the temperature slider moves (apply=false) and on release (apply=true).
+    function setNightLightTemperature(kelvin, apply) {
+        nightLightTemperature = Math.max(1000, Math.min(10000, Math.round(kelvin)));
+        if (!nightLightEnabled)
+            return;
+        if (apply) {
+            nightLightApplyTimer.stop();
+            if (!nightLightApplyProcess.running)
+                nightLightApplyProcess.running = true;
+        } else {
+            nightLightApplyTimer.restart();
+        }
+    }
+
+    function openSubPage(page) {
+        closeConnectivityPanels();
+        subPage = page;
+    }
+    function closeSubPage() {
+        if (subPage === "")
+            return;
+        subPage = "";
+        // pages talk to PipeWire / brightnessctl directly, so re-read what the main sliders show
+        SystemServices.requestVolume();
+        SystemServices.requestBrightness();
+    }
+
     // Focus = do-not-disturb on the shell's own notification server (Notifs).
     // focusEnabled is bound from outside; the owner applies the change.
     function toggleFocus() {
@@ -441,8 +473,8 @@ Item {
         }
         return h;
     }
-    readonly property real layoutHeight: layoutPadding + contentHeightAt(batteryDrawerProgress)
-    readonly property real layoutMaxHeight: layoutPadding + contentHeightAt(1)
+    readonly property real layoutHeight: layoutPadding + (subPageOpen ? subPageContentHeight : contentHeightAt(batteryDrawerProgress))
+    readonly property real layoutMaxHeight: layoutPadding + Math.max(contentHeightAt(1), subPageContentHeight)
 
     function clearWifiPrompt() {
         wifiPendingPasswordSsid = "";
@@ -861,6 +893,7 @@ Item {
             displayedBrightness = localBrightness;
             displayedVolume = localVolume;
             closeConnectivityPanels();
+            subPage = "";
         }
     }
 
@@ -913,6 +946,23 @@ Item {
             } else {
                 controlCenter.nightLightEnabled = false;
             }
+        }
+    }
+
+    Process {
+        id: nightLightApplyProcess
+        command: ["hyprctl", "hyprsunset", "temperature", controlCenter.nightLightTemperature.toString()]
+        running: false
+    }
+    Qml.Timer {
+        id: nightLightApplyTimer
+        interval: 140
+        repeat: false
+        onTriggered: {
+            if (!nightLightApplyProcess.running)
+                nightLightApplyProcess.running = true;
+            else
+                restart();
         }
     }
 
@@ -1057,8 +1107,8 @@ Item {
         Item {
             id: mainView
             anchors.fill: parent
-            visible: !controlCenter.anyConnectivityPanelOpen
-            opacity: controlCenter.anyConnectivityPanelOpen ? 0 : 1
+            visible: !controlCenter.anyConnectivityPanelOpen && !controlCenter.subPageOpen
+            opacity: (controlCenter.anyConnectivityPanelOpen || controlCenter.subPageOpen) ? 0 : 1
             Behavior on opacity {
                 NumberAnimation {
                     duration: 180
@@ -1975,6 +2025,8 @@ Item {
                 width: parent.width
                 height: 76
                 title: "Display"
+                openable: true
+                onOpened: controlCenter.openSubPage("display")
                 iconText: controlCenter.brightnessIconGlyph
                 iconFontFamily: controlCenter.iconFontFamily
                 textFontFamily: controlCenter.textFontFamily
@@ -2010,6 +2062,8 @@ Item {
                 width: parent.width
                 height: 76
                 title: "Sound"
+                openable: true
+                onOpened: controlCenter.openSubPage("sound")
                 iconText: controlCenter.volumeIconGlyph
                 iconFontFamily: controlCenter.iconFontFamily
                 textFontFamily: controlCenter.textFontFamily
@@ -2051,6 +2105,98 @@ Item {
                 textSecondary: controlCenter.textSecondary
                 onClearRequested: controlCenter.notificationClearRequested()
                 onDismissRequested: notif => controlCenter.notificationDismissRequested(notif)
+            }
+        }
+
+        Item {
+            id: subPageView
+            anchors.fill: parent
+            visible: controlCenter.subPageOpen
+            opacity: controlCenter.subPageOpen ? 1 : 0
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 180
+                    easing.type: Easing.InOutQuad
+                }
+            }
+
+            Item {
+                id: subPageHeader
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: 36
+
+                Rectangle {
+                    id: subPageBack
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 26
+                    height: 26
+                    radius: 13
+                    color: subPageBackMouse.containsMouse ? StyleTokens.moduleHover : StyleTokens.module
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: StyleTokens.durationFast
+                        }
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -1
+                        text: "\u2039"
+                        color: StyleTokens.textPrimary
+                        font.pixelSize: 18
+                        font.family: controlCenter.textFontFamily
+                        font.weight: Font.DemiBold
+                    }
+                    MouseArea {
+                        id: subPageBackMouse
+                        anchors.fill: parent
+                        anchors.margins: -6
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: controlCenter.closeSubPage()
+                    }
+                }
+                Text {
+                    anchors.left: subPageBack.right
+                    anchors.leftMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: controlCenter.subPage === "sound" ? "Sound" : "Display"
+                    color: StyleTokens.textPrimaryBright
+                    font.pixelSize: 15
+                    font.family: controlCenter.heroFontFamily
+                    font.weight: Font.Bold
+                }
+            }
+
+            Loader {
+                id: displayLoader
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: subPageHeader.bottom
+                anchors.topMargin: 6
+                anchors.bottom: parent.bottom
+                active: controlCenter.subPage === "display"
+                sourceComponent: DisplayPage {
+                    provider: controlCenter
+                    iconFontFamily: controlCenter.iconFontFamily
+                    textFontFamily: controlCenter.textFontFamily
+                }
+            }
+
+            Loader {
+                id: soundLoader
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: subPageHeader.bottom
+                anchors.topMargin: 6
+                anchors.bottom: parent.bottom
+                active: controlCenter.subPage === "sound"
+                sourceComponent: SoundPage {
+                    iconFontFamily: controlCenter.iconFontFamily
+                    textFontFamily: controlCenter.textFontFamily
+                }
             }
         }
 
