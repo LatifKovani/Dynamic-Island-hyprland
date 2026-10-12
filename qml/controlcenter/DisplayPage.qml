@@ -5,7 +5,7 @@ import Quickshell.Io
 import IslandBackend
 
 // Display detail page: per-monitor brightness, scale, resolution / refresh rate, and Night Light.
-//  - monitor layout comes from `hyprctl monitors -j`, changes are applied at runtime with `hyprctl keyword monitor`
+//  - monitor layout comes from `hyprctl monitors -j`, changes are applied at runtime with `hyprctl eval` (Lua config)
 //  - internal panels (eDP / LVDS / DSI) use brightnessctl, external monitors use ddcutil (DDC/CI) when available
 //  - Night Light state lives in the control center (`provider`), this page only edits it
 Item {
@@ -114,12 +114,22 @@ Item {
         applyMonitor(m, mode.spec, m.scale);
     }
     property string pendingApply: ""
+    // Lua configs reject `hyprctl keyword`, so the rule goes through `hyprctl eval`.
+    // spec = "name,mode,XxY,scale[,transform,N]"
+    function applyCommand(spec) {
+        const p = spec.split(",");
+        let lua = "hl.monitor({ output = \"" + p[0] + "\", mode = \"" + p[1] + "\", position = \"" + p[2] + "\", scale = " + p[3];
+        if (p.length >= 6)
+            lua += ", transform = " + p[5];
+        lua += " })";
+        return ["hyprctl", "eval", lua];
+    }
     function queueApply(spec) {
         if (applyProc.running) {
             pendingApply = spec;
             return;
         }
-        applyProc.command = ["hyprctl", "keyword", "monitor", spec];
+        applyProc.command = applyCommand(spec);
         applyProc.running = true;
     }
 
@@ -152,7 +162,7 @@ Item {
             if (root.pendingApply !== "") {
                 const next = root.pendingApply;
                 root.pendingApply = "";
-                applyProc.command = ["hyprctl", "keyword", "monitor", next];
+                applyProc.command = root.applyCommand(next);
                 applyProc.running = true;
             } else {
                 monitorRefreshTimer.restart();

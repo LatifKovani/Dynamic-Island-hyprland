@@ -9,6 +9,7 @@ Rectangle {
     signal valueMoved(real value)
     signal commitRequested
     signal cancelRequested
+    signal opened
 
     property string title: ""
     property string iconText: ""
@@ -16,6 +17,8 @@ Rectangle {
     property string textFontFamily: ""
     property real value: 0
     property real knobSize: 24
+    // when true, clicking the card (anywhere but the slider track) emits `opened`
+    property bool openable: false
     property color moduleColor: StyleTokens.module
     property color moduleHover: StyleTokens.moduleHover
     property color trackColor: StyleTokens.track
@@ -28,12 +31,22 @@ Rectangle {
     }
 
     radius: 24
-    color: sliderArea.containsMouse ? moduleHover : moduleColor
+    color: (sliderArea.containsMouse || cardArea.containsMouse) ? moduleHover : moduleColor
 
     Behavior on color {
         ColorAnimation {
             duration: StyleTokens.durationControl
         }
+    }
+
+    // sits underneath the slider track, so dragging the track never opens the page
+    MouseArea {
+        id: cardArea
+        anchors.fill: parent
+        hoverEnabled: true
+        enabled: root.openable
+        cursorShape: root.openable ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onClicked: root.opened()
     }
 
     Item {
@@ -46,6 +59,17 @@ Rectangle {
             text: root.title
             color: root.textPrimary
             font.pixelSize: 13
+            font.family: root.textFontFamily
+            font.weight: Font.DemiBold
+        }
+
+        Text {
+            anchors.right: parent.right
+            anchors.top: parent.top
+            visible: root.openable
+            text: "\u203a"
+            color: StyleTokens.textSubtle
+            font.pixelSize: 17
             font.family: root.textFontFamily
             font.weight: Font.DemiBold
         }
