@@ -9,6 +9,7 @@ reloads the ones that can be reloaded live.
     tide-theme apply <id>          apply a theme everywhere
     tide-theme next | prev         cycle through the themes
     tide-theme random              pick a random theme
+    tide-theme import f.conf --id x [--name X] [--nvim-scheme nord]   add a theme from a kitty/Gogh .conf
 
 Options for apply/next/prev/random:
     --only kitty,tmux              only touch these targets
@@ -473,6 +474,40 @@ def cycle(step, args):
     do_apply(nxt["id"], args)
 
 
+def import_kitty(path, tid, name, scheme):
+    """Turn a kitty / Gogh style theme .conf into a tide-theme json in ~/.config/tide-theme/themes."""
+    vals = {}
+    for line in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and not line.lstrip().startswith("#"):
+            vals[parts[0]] = parts[1]
+    try:
+        ansi = [norm(vals[f"color{i}"]) for i in range(16)]
+        fg, bg = norm(vals["foreground"]), norm(vals["background"])
+    except KeyError as e:
+        sys.exit(f"tide-theme: {path} has no {e} - it needs foreground, background and color0..color15")
+    t = {
+        "id": tid, "name": name, "variant": "dark", "order": 500,
+        "colors": {
+            "bg": bg, "fg": fg, "fg_dim": mix(fg, bg, 0.5),
+            "accent": ansi[4], "accent2": ansi[3],
+            "red": ansi[1], "green": ansi[2], "yellow": ansi[3], "blue": ansi[4],
+            "magenta": ansi[5], "cyan": ansi[6], "orange": ansi[11],
+        },
+        "ansi": ansi,
+        "nvim": {"scheme": scheme} if scheme else {},
+        "wallpaper": "",
+    }
+    if "cursor" in vals and HEX_RE.match(vals["cursor"]):
+        t["colors"]["cursor"] = norm(vals["cursor"])
+    if "selection_background" in vals and HEX_RE.match(vals["selection_background"]):
+        t["colors"]["selection"] = norm(vals["selection_background"])
+    out = CONF / "themes" / f"{tid}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(t, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {out}\nEdit accent / accent2 / nvim.scheme there if you want, then: tide-theme apply {tid}")
+
+
 def main():
     ap = argparse.ArgumentParser(prog="tide-theme", description="One palette, every app.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -480,6 +515,11 @@ def main():
     p = sub.add_parser("list")
     p.add_argument("--json", action="store_true")
     sub.add_parser("current")
+    p = sub.add_parser("import", help="import a kitty/Gogh theme .conf")
+    p.add_argument("file")
+    p.add_argument("--id", required=True)
+    p.add_argument("--name")
+    p.add_argument("--nvim-scheme", default="")
     for name in ("apply", "next", "prev", "random"):
         p = sub.add_parser(name)
         if name == "apply":
@@ -504,6 +544,8 @@ def main():
         else:
             for t in lst:
                 print(("* " if t["id"] == cur else "  ") + f"{t['id']:<20} {t['name']}")
+    elif args.cmd == "import":
+        import_kitty(args.file, args.id, args.name or args.id, args.nvim_scheme)
     elif args.cmd == "current":
         print(current_id())
     elif args.cmd == "apply":

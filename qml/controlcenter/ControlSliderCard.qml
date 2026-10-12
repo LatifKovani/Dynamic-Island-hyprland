@@ -82,7 +82,7 @@ Rectangle {
                 width: root.value <= 0.001 ? 0 : Math.max(34, Math.min(sliderTrack.width, sliderTrack.width * root.value + 1))
                 height: parent.height
                 radius: parent.radius
-                color: TideTheme.accent
+                color: StyleTokens.textPrimary
             }
 
             Rectangle {
