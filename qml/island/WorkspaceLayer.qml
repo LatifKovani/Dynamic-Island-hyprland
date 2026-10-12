@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import IslandBackend
 
 Item {
@@ -54,7 +55,7 @@ Item {
         width: textWidth
         anchors.verticalCenter: parent.verticalCenter
         text: displayText
-        color: "white"
+        color: TideTheme.fg
         opacity: revealProgress
         font.pixelSize: textPixelSize
         font.family: textFontFamily

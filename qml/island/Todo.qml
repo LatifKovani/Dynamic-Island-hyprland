@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import QtQuick.LocalStorage
 
 Item {
@@ -96,7 +97,7 @@ Item {
                 width: parent.width - 32
                 height: 26
                 radius: 8
-                color: todoInput.activeFocus ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.06)
+                color: todoInput.activeFocus ? TideTheme.fgA(0.10) : TideTheme.fgA(0.06)
                 Behavior on color {
                     ColorAnimation {
                         duration: 120
@@ -108,7 +109,7 @@ Item {
                     anchors.leftMargin: 10
                     verticalAlignment: Text.AlignVCenter
                     text: "Add a task…"
-                    color: Qt.rgba(1, 1, 1, 0.25)
+                    color: TideTheme.fgA(0.25)
                     font.pixelSize: 11
                     font.family: root.textFontFamily
                     visible: todoInput.text === "" && !todoInput.activeFocus
@@ -120,13 +121,10 @@ Item {
                     anchors.leftMargin: 10
                     anchors.rightMargin: 8
                     verticalAlignment: TextInput.AlignVCenter
-                    color: "white"
+                    color: TideTheme.fg
                     font.pixelSize: 11
                     font.family: root.textFontFamily
                     clip: true
-                    focus: root.showCondition
-                    activeFocusOnPress: true
-                    selectByMouse: true
                     Keys.onReturnPressed: {
                         addTodo(text);
                         text = "";
@@ -138,7 +136,7 @@ Item {
                 width: 26
                 height: 26
                 radius: 8
-                color: plusMouse.pressed ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.08)
+                color: plusMouse.pressed ? TideTheme.fgA(0.18) : TideTheme.fgA(0.08)
                 Behavior on color {
                     ColorAnimation {
                         duration: 100
@@ -148,7 +146,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     text: "+"
-                    color: Qt.rgba(1, 1, 1, 0.7)
+                    color: TideTheme.fgA(0.7)
                     font.pixelSize: 16
                     font.family: root.textFontFamily
                 }
@@ -187,7 +185,7 @@ Item {
                         width: parent.width - 22 - 8
                         anchors.verticalCenter: parent.verticalCenter
                         text: model.itemText
-                        color: model.done ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.88)
+                        color: model.done ? TideTheme.fgA(0.28) : TideTheme.fgA(0.88)
                         font.pixelSize: 12
                         font.family: root.textFontFamily
                         font.strikeout: model.done
@@ -207,7 +205,7 @@ Item {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "×"
-                        color: delMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.6) : Qt.rgba(1, 1, 1, 0.18)
+                        color: delMouse.containsMouse ? TideTheme.fgA(0.6) : TideTheme.fgA(0.18)
                         font.pixelSize: 16
                         font.family: root.textFontFamily
                         Behavior on color {
@@ -234,7 +232,7 @@ Item {
                     anchors.bottom: parent.bottom
                     width: parent.width
                     height: 1
-                    color: Qt.rgba(1, 1, 1, 0.05)
+                    color: TideTheme.fgA(0.05)
                     visible: index < todoModel.count - 1
                 }
             }
@@ -243,7 +241,7 @@ Item {
                 anchors.centerIn: parent
                 visible: todoModel.count === 0
                 text: "No tasks yet"
-                color: Qt.rgba(1, 1, 1, 0.20)
+                color: TideTheme.fgA(0.20)
                 font.pixelSize: 12
                 font.family: root.textFontFamily
             }

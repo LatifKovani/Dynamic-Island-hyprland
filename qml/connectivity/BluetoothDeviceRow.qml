@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import IslandBackend
 
 Rectangle {
@@ -26,7 +27,7 @@ Rectangle {
         : (hasProvider && provider.bluetoothDeviceSubtitle
             ? provider.bluetoothDeviceSubtitle(device)
             : "")
-    readonly property color iconColor: section === "available" ? StyleTokens.textTertiary : StyleTokens.accent
+    readonly property color iconColor: section === "available" ? StyleTokens.textTertiary : TideTheme.accent
 
     width: parent ? parent.width : 0
     height: 52

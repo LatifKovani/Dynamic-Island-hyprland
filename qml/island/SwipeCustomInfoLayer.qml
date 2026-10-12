@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import Quickshell
 import IslandBackend
 
@@ -89,7 +90,7 @@ Item {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: root.timeText
-            color: "white"
+            color: TideTheme.fg
             font.pixelSize: root.textPixelSize + 2
             font.family: root.timeFontFamily
             font.weight: Font.Bold
@@ -134,7 +135,7 @@ Item {
                         anchors.centerIn: parent
                         visible: parent.parent.isGlyphIcon && !parent.parent.isBattery
                         text: parent.parent.isGlyphIcon ? (modelData.icon || "") : ""
-                        color: "white"
+                        color: TideTheme.fg
                     }
 
                     Item {
@@ -149,12 +150,12 @@ Item {
                         readonly property bool roundedEnd: level >= 85
                         readonly property color bodyColor: {
                             if (charging)
-                                return "white";
+                                return TideTheme.fg;
                             if (level <= 20)
-                                return "#ff3b30";
-                            return "white";
+                                return TideTheme.red;
+                            return TideTheme.fg;
                         }
-                        readonly property color emptyColor: Qt.rgba(1, 1, 1, 0.56)
+                        readonly property color emptyColor: TideTheme.fgA(0.56)
 
                         Rectangle {
                             id: batteryBody
@@ -225,7 +226,7 @@ Item {
                                 visible: !batteryShape.charging
                                 anchors.centerIn: parent
                                 text: batteryShape.level + ""
-                                color: batteryShape.level <= 20 ? "white" : "black"
+                                color: batteryShape.level <= 20 ? TideTheme.fg : "black"
                                 font.pixelSize: root.batteryFontSize
                                 font.family: root.textFontFamily
                                 font.weight: batteryShape.level <= 20 ? Font.Bold : Font.DemiBold
@@ -262,7 +263,7 @@ Item {
                     text: modelData.text || ""
                     font.pixelSize: root.textPixelSize
                     font.weight: Font.Bold
-                    color: "white"
+                    color: TideTheme.fg
                 }
             }
         }
@@ -282,7 +283,7 @@ Item {
         width: textWidth
         anchors.verticalCenter: parent.verticalCenter
         text: timeText
-        color: "white"
+        color: TideTheme.fg
         opacity: 1 - clampedProgress
         font.pixelSize: root.textPixelSize + 1
         font.family: timeFontFamily

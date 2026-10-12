@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../theme"
 import QtQml as Qml
 import Quickshell
 import IslandBackend
@@ -484,7 +485,7 @@ FocusScope {
                     width: 26
                     height: 26
                     radius: width / 2
-                    color: "white"
+                    color: TideTheme.fg
                     opacity: (fileArea.containsMouse || deleteArea.containsMouse)
                         && !fileDrag.active && !root.reorderActive ? 1 : 0
                     visible: opacity > 0

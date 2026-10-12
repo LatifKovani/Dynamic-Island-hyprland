@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import "../theme"
 
 // Colours and metrics for the settings window.
 Singleton {
@@ -10,7 +11,7 @@ Singleton {
     readonly property color border: "#262626"
     readonly property color text: "#e8e8e8"
     readonly property color muted: "#8b8b8b"
-    readonly property color accent: "#9ccb8a"
+    readonly property color accent: TideTheme.accent
     readonly property color accentText: "#0d1a08"
     readonly property color track: "#2c2c2c"
     readonly property color danger: "#e0645c"

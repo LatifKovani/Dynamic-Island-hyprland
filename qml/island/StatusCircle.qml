@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import IslandBackend
 
 // Right-hand circle: ring = battery level, glyph inside = Wi-Fi state. Click opens the control center.
@@ -21,7 +22,7 @@ Item {
     readonly property bool hovered: mouseArea.containsMouse
 
     readonly property real level: Math.max(0, Math.min(100, batteryCapacity)) / 100
-    readonly property color ringColor: isCharging ? StyleTokens.success : (batteryCapacity <= 15 ? StyleTokens.danger : "white")
+    readonly property color ringColor: isCharging ? StyleTokens.success : (batteryCapacity <= 15 ? StyleTokens.danger : TideTheme.accent)
 
     width: 34
     height: 34
@@ -97,7 +98,7 @@ Item {
                 if (progress < 0.999) {
                     const emptySpan = full - 2 * half;
                     const dots = Math.max(0, Math.round(emptySpan * r / 3.2));
-                    ctx.fillStyle = Qt.rgba(1, 1, 1, 0.45);
+                    ctx.fillStyle = TideTheme.fgA(0.45);
                     for (let i = 0; i <= dots; i++) {
                         const a = fillEnd + (dots === 0 ? 0 : emptySpan * i / dots);
                         ctx.beginPath();
@@ -125,7 +126,7 @@ Item {
             text: "\uf1eb"
             font.family: root.iconFontFamily
             font.pixelSize: 13
-            color: "white"
+            color: TideTheme.fg
             opacity: root.wifiConnected ? 0.95 : 0.35
         }
     }

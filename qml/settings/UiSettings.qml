@@ -40,6 +40,7 @@ Singleton {
     property alias weatherRefreshInterval: store.weatherRefreshInterval
 
     // ---- Appearance ----
+    property alias themeSync: store.themeSync
     property alias pillColor: store.pillColor
     property alias pillOpacity: store.pillOpacity
     property alias restRoundness: store.restRoundness
@@ -119,6 +120,7 @@ Singleton {
     }
 
     function resetAppearance() {
+        store.themeSync = true;
         store.pillColor = "#000000";
         store.pillOpacity = 100;
         store.restRoundness = 100;
@@ -214,6 +216,7 @@ Singleton {
             property string weatherUnits: "metric"
             property int weatherRefreshInterval: 1800000
 
+            property bool themeSync: true
             property string pillColor: "#000000"
             property int pillOpacity: 100
             property int restRoundness: 100

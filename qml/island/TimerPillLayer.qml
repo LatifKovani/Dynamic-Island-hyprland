@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import Quickshell.Widgets
 
 // Compact "timer owns the bar" capsule: mascot, countdown, mode badge and a progress hairline.
@@ -14,7 +15,7 @@ Item {
     property string mode: "focus"
     property url mascotSource: Qt.resolvedUrl("../../assets/timer-mascot.gif")
 
-    readonly property color accent: mode === "focus" ? "#ff9f0a" : mode === "short" ? "#30d158" : "#0a84ff"
+    readonly property color accent: mode === "focus" ? TideTheme.orange : mode === "short" ? TideTheme.green : TideTheme.blue
     readonly property string badgeText: !running ? "PAUSED" : mode === "focus" ? "FOCUS" : mode === "short" ? "BREAK" : "TIMER"
     readonly property real progress: Math.max(0, Math.min(1, 1 - remaining / Math.max(1, total)))
 
@@ -35,7 +36,7 @@ Item {
         width: 22
         height: 22
         radius: 6
-        color: Qt.rgba(1, 1, 1, 0.08)
+        color: TideTheme.fgA(0.08)
 
         AnimatedImage {
             id: mascot
@@ -61,7 +62,7 @@ Item {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -1
         text: root.formatTime(root.remaining)
-        color: root.running ? "white" : Qt.rgba(1, 1, 1, 0.6)
+        color: root.running ? TideTheme.fg : TideTheme.fgA(0.6)
         font.family: root.textFontFamily
         font.pixelSize: 14
         font.weight: Font.Bold
@@ -97,7 +98,7 @@ Item {
         y: parent.height - 5
         height: 2
         radius: 1
-        color: Qt.rgba(1, 1, 1, 0.12)
+        color: TideTheme.fgA(0.12)
 
         Rectangle {
             width: parent.width * root.progress

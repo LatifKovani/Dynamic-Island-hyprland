@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 
 Item {
     id: root
@@ -38,7 +39,7 @@ Item {
         text: root.unlocked ? "\uf2fc" : "\uF023"
         font.family: root.iconFontFamily
         font.pixelSize: root.iconSize
-        color: "white"
+        color: TideTheme.fg
         opacity: 0
 
         Component.onCompleted: {

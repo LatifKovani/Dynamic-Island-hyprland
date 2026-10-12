@@ -1,0 +1,3 @@
+singleton TideTheme 1.0 TideTheme.qml
+singleton TideThemeService 1.0 TideThemeService.qml
+ThemePickerLayer 1.0 ThemePickerLayer.qml

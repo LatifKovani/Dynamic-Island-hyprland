@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import QtQml as Qml
 import IslandBackend
 
@@ -152,7 +153,7 @@ Item {
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.provider ? root.provider.wifiGlyph : ""
-                        color: StyleTokens.accent
+                        color: TideTheme.accent
                         font.pixelSize: 16
                         font.family: root.iconFontFamily
                     }
@@ -207,7 +208,7 @@ Item {
                 width: parent.width
                 visible: root.provider && root.provider.wifiInfoMessage.length > 0 && root.isWifi
                 text: root.provider ? root.provider.wifiInfoMessage : ""
-                color: StyleTokens.accentSoft
+                color: TideTheme.withAlpha(TideTheme.accent, 0.18)
                 font.pixelSize: 11
                 font.family: root.textFontFamily
                 wrapMode: Text.Wrap
@@ -237,7 +238,7 @@ Item {
                 width: parent.width
                 visible: root.provider && root.provider.bluetoothInfoMessage.length > 0 && root.isBluetooth
                 text: root.provider ? root.provider.bluetoothInfoMessage : ""
-                color: StyleTokens.accentSoft
+                color: TideTheme.withAlpha(TideTheme.accent, 0.18)
                 font.pixelSize: 11
                 font.family: root.textFontFamily
                 wrapMode: Text.Wrap
@@ -375,7 +376,7 @@ Item {
                             width: root.provider && root.provider.bluetoothPairingRequiresInput ? 50 : 76
                             height: 34
                             radius: 12
-                            color: StyleTokens.accent
+                            color: TideTheme.accent
 
                             Text {
                                 anchors.centerIn: parent
@@ -522,7 +523,7 @@ Item {
                         width: 50
                         height: 34
                         radius: 12
-                        color: StyleTokens.accent
+                        color: TideTheme.accent
 
                         Text {
                             anchors.centerIn: parent
@@ -648,7 +649,7 @@ Item {
                                 anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: root.provider ? root.provider.wifiGlyph : ""
-                                color: connected ? StyleTokens.accent : StyleTokens.disabledControl
+                                color: connected ? TideTheme.accent : StyleTokens.disabledControl
                                 font.pixelSize: 14
                                 font.family: root.iconFontFamily
                             }

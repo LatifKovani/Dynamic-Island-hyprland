@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import QtQml as Qml
 import IslandBackend
 
@@ -122,7 +123,7 @@ Item {
             radius: 28
             color: "#1b1c20"
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.10)
+            border.color: TideTheme.fgA(0.10)
             clip: true
 
             Text {
@@ -157,8 +158,8 @@ Item {
                 height: 26
                 radius: 13
                 color: closeMouse.containsMouse
-                    ? Qt.rgba(1, 1, 1, 0.13)
-                    : Qt.rgba(1, 1, 1, 0.06)
+                    ? TideTheme.fgA(0.13)
+                    : TideTheme.fgA(0.06)
 
                 Text {
                     anchors.centerIn: parent
@@ -189,7 +190,7 @@ Item {
                 anchors.rightMargin: 22
                 anchors.topMargin: 72
                 height: 1
-                color: Qt.rgba(1, 1, 1, 0.09)
+                color: TideTheme.fgA(0.09)
             }
 
             Flickable {

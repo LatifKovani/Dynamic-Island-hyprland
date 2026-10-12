@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import QtQuick.LocalStorage
 import Quickshell.Widgets
 import Quickshell.Services.Mpris
@@ -174,7 +175,7 @@ Item {
             textFontFamily: root.textFontFamily
             showCondition: root.showCondition
             visibleDays: root.visibleDays
-            accentColor: "#9ecbff"
+            accentColor: TideTheme.accent
             clockCenterY: 36
             stripBottomMargin: 118
             onDayClicked: (year, month, day) => root.dayClicked(year, month, day)
@@ -212,7 +213,7 @@ Item {
                     text: "\uf001"
                     font.family: root.iconFontFamily
                     font.pixelSize: 16
-                    color: "white"
+                    color: TideTheme.fg
                     opacity: 0.5
                 }
             }
@@ -224,7 +225,7 @@ Item {
                 width: Math.min(implicitWidth, 84)
                 height: 18
                 text: root.activePlayer && root.currentTrack !== "" ? root.currentTrack : "Not playing"
-                color: root.activePlayer ? "white" : Qt.rgba(1, 1, 1, 0.5)
+                color: root.activePlayer ? TideTheme.fg : TideTheme.fgA(0.5)
                 font.family: root.textFontFamily
                 font.pixelSize: 13
                 font.weight: Font.DemiBold
@@ -240,7 +241,7 @@ Item {
                 height: 18
                 visible: root.activePlayer && root.currentArtist !== ""
                 text: root.currentArtist
-                color: Qt.rgba(1, 1, 1, 0.5)
+                color: TideTheme.fgA(0.5)
                 font.family: root.textFontFamily
                 font.pixelSize: 12
                 elide: Text.ElideRight
@@ -255,7 +256,7 @@ Item {
                 height: 14
                 visible: !!root.activePlayer
                 text: seekArea.pressed ? root.formatSeconds(root.dragProgress * root.trackLength) : root.timePlayed
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: TideTheme.fgA(0.45)
                 font.family: root.textFontFamily
                 font.pixelSize: 10
                 verticalAlignment: Text.AlignVCenter
@@ -267,7 +268,7 @@ Item {
                 width: 74
                 height: 3
                 radius: 1.5
-                color: Qt.rgba(1, 1, 1, 0.16)
+                color: TideTheme.fgA(0.16)
                 opacity: root.activePlayer ? 1 : 0.5
 
                 Rectangle {
@@ -276,7 +277,7 @@ Item {
                     width: 74 * Math.max(0, Math.min(1, seekArea.pressed ? root.dragProgress : root.trackProgress))
                     height: 3
                     radius: 1.5
-                    color: "white"
+                    color: TideTheme.fg
                 }
             }
 
@@ -287,7 +288,7 @@ Item {
                 height: 14
                 visible: !!root.activePlayer
                 text: root.timeTotal
-                color: Qt.rgba(1, 1, 1, 0.45)
+                color: TideTheme.fgA(0.45)
                 font.family: root.textFontFamily
                 font.pixelSize: 10
                 verticalAlignment: Text.AlignVCenter
@@ -326,7 +327,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: "\uf048"
-                        color: prevButtonArea.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.85)
+                        color: prevButtonArea.containsMouse ? TideTheme.fg : TideTheme.fgA(0.85)
                         font.family: root.iconFontFamily
                         font.pixelSize: 13
                     }
@@ -350,7 +351,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: root.isPlaying ? "\uf04c" : "\uf04b"
-                        color: playButtonArea.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.85)
+                        color: playButtonArea.containsMouse ? TideTheme.fg : TideTheme.fgA(0.85)
                         font.family: root.iconFontFamily
                         font.pixelSize: 13
                     }
@@ -374,7 +375,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: "\uf051"
-                        color: nextButtonArea.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.85)
+                        color: nextButtonArea.containsMouse ? TideTheme.fg : TideTheme.fgA(0.85)
                         font.family: root.iconFontFamily
                         font.pixelSize: 13
                     }
@@ -412,7 +413,7 @@ Item {
             visible: root.batteryCapacity >= 0
 
             readonly property color bodyColor: root.batteryCapacity <= 20 ? StyleTokens.danger : StyleTokens.white
-            readonly property color emptyColor: Qt.rgba(1, 1, 1, 0.56)
+            readonly property color emptyColor: TideTheme.fgA(0.56)
 
             Rectangle {
                 id: batteryBody
@@ -470,7 +471,7 @@ Item {
                     visible: !root.isCharging
                     anchors.centerIn: parent
                     text: root.batteryCapacity + ""
-                    color: root.batteryCapacity <= 20 ? "white" : "black"
+                    color: root.batteryCapacity <= 20 ? TideTheme.fg : "black"
                     font.pixelSize: 13
                     font.family: root.textFontFamily
                     font.weight: root.batteryCapacity <= 20 ? Font.Bold : Font.DemiBold
@@ -494,7 +495,7 @@ Item {
             width: 32
             height: 32
             radius: 16
-            color: timerArea.containsMouse ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.10)
+            color: timerArea.containsMouse ? TideTheme.fgA(0.20) : TideTheme.fgA(0.10)
             scale: timerArea.pressed ? 0.92 : 1.0
 
             Behavior on color {
@@ -506,7 +507,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "\uf017"
-                color: "white"
+                color: TideTheme.fg
                 font.family: root.iconFontFamily
                 font.pixelSize: 14
             }
@@ -527,7 +528,7 @@ Item {
             width: 32
             height: 32
             radius: 16
-            color: todoButtonArea.containsMouse ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.10)
+            color: todoButtonArea.containsMouse ? TideTheme.fgA(0.20) : TideTheme.fgA(0.10)
             scale: todoButtonArea.pressed ? 0.92 : 1.0
 
             Behavior on color {
@@ -539,7 +540,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "\uf0ae"
-                color: "white"
+                color: TideTheme.fg
                 font.family: root.iconFontFamily
                 font.pixelSize: 14
             }
@@ -560,7 +561,7 @@ Item {
             width: 32
             height: 32
             radius: 16
-            color: lockArea.containsMouse ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.10)
+            color: lockArea.containsMouse ? TideTheme.fgA(0.20) : TideTheme.fgA(0.10)
             scale: lockArea.pressed ? 0.92 : 1.0
 
             Behavior on color {
@@ -572,7 +573,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "\uf023"
-                color: "white"
+                color: TideTheme.fg
                 font.family: root.iconFontFamily
                 font.pixelSize: 14
             }
@@ -593,7 +594,7 @@ Item {
             width: 212
             height: 16
             text: "UP NEXT"
-            color: Qt.rgba(1, 1, 1, 0.5)
+            color: TideTheme.fgA(0.5)
             font.family: root.textFontFamily
             font.pixelSize: 11
             font.weight: Font.DemiBold
@@ -608,7 +609,7 @@ Item {
             height: 24
             visible: todoModel.count === 0
             text: "Nothing up next"
-            color: Qt.rgba(1, 1, 1, 0.35)
+            color: TideTheme.fgA(0.35)
             font.family: root.textFontFamily
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
@@ -648,7 +649,7 @@ Item {
                     y: 3
                     width: 198
                     text: todoRow.itemText
-                    color: todoRowArea.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.9)
+                    color: todoRowArea.containsMouse ? TideTheme.fg : TideTheme.fgA(0.9)
                     font.family: root.textFontFamily
                     font.pixelSize: 13
                     wrapMode: Text.Wrap

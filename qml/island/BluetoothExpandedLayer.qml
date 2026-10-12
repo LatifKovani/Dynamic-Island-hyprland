@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 
 Item {
     id: root
@@ -33,9 +34,9 @@ Item {
         : -1
     readonly property color batteryColor: {
         if (!batteryAvailable) return "#5d6068";
-        if (batteryPercent <= 10) return "#ff3b30";
-        if (batteryPercent <= 20) return "#ffcc00";
-        return "#34c759";
+        if (batteryPercent <= 10) return TideTheme.red;
+        if (batteryPercent <= 20) return TideTheme.yellow;
+        return TideTheme.green;
     }
 
     anchors.fill: parent
@@ -67,7 +68,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     text: root.iconText
-                    color: "#0a84ff"
+                    color: TideTheme.blue
                     font.pixelSize: 34
                     font.family: root.iconFontFamily
                 }
@@ -141,7 +142,7 @@ Item {
                         width: Math.max(0, parent.width - batteryText.implicitWidth - parent.spacing)
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.deviceName
-                        color: "#ffffff"
+                        color: TideTheme.fg
                         font.pixelSize: 15
                         font.family: root.textFontFamily
                         font.weight: Font.DemiBold
@@ -164,7 +165,7 @@ Item {
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     text: "Connected"
-                    color: "#34c759"
+                    color: TideTheme.green
                     font.pixelSize: 12
                     font.family: root.textFontFamily
                     font.weight: Font.Medium
@@ -217,7 +218,7 @@ Item {
                     width: root.volumeAvailable ? parent.width * (root.volumePercent / 100.0) : 0
                     height: parent.height
                     radius: parent.radius
-                    color: "#ffffff"
+                    color: TideTheme.fg
 
                     Behavior on width {
                         NumberAnimation {

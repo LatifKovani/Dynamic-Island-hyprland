@@ -1,6 +1,17 @@
 import QtQuick
+import "../theme"
 
 SettingsPage {
+    SettingsGroup {
+        title: "Theme"
+
+        SettingsRow {
+            title: "Colour theme"
+            description: TideTheme.name + " - switch with the theme picker (Super+Ctrl+T) or: tide-theme apply <id>"
+            last: true
+        }
+    }
+
     SettingsGroup {
         title: "Pill"
 

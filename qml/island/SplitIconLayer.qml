@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import IslandBackend
 
 Item {
@@ -45,7 +46,7 @@ Item {
         width: parent.width
         anchors.verticalCenter: parent.verticalCenter
         text: iconText
-        color: "white"
+        color: TideTheme.fg
         font.pixelSize: 18
         font.family: iconFontFamily
         horizontalAlignment: Text.AlignHCenter

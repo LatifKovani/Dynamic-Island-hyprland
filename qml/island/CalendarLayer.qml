@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtCore
 import QtQuick
+import "../theme"
 import QtQml as Qml
 import QtQuick.Layouts
 import QtQuick.Shapes
@@ -432,8 +433,8 @@ FocusScope {
                 Layout.preferredWidth: todayLabel.implicitWidth + 18
                 radius: 12
                 color: todayMouse.containsMouse
-                    ? Qt.rgba(1, 1, 1, 0.13)
-                    : Qt.rgba(1, 1, 1, 0.06)
+                    ? TideTheme.fgA(0.13)
+                    : TideTheme.fgA(0.06)
                 border.width: 0
 
                 Behavior on color { ColorAnimation { duration: 100 } }
@@ -534,7 +535,7 @@ FocusScope {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 1
-            color: Qt.rgba(1, 1, 1, 0.09)
+            color: TideTheme.fgA(0.09)
         }
 
         // Weekday labels
@@ -562,7 +563,7 @@ FocusScope {
                         anchors.centerIn: parent
                         text: dayHeaderItem.modelData
                         color: dayHeaderItem.index >= 5
-                            ? Qt.rgba(1, 1, 1, 0.34)
+                            ? TideTheme.fgA(0.34)
                             : StyleTokens.textMuted
                         font.family: root.textFontFamily
                         font.pixelSize: 11
@@ -611,7 +612,7 @@ FocusScope {
                         && cellDay === root.selectedDay
 
                     color: cellMouse.containsMouse
-                        ? Qt.rgba(1, 1, 1, 0.06)
+                        ? TideTheme.fgA(0.06)
                         : StyleTokens.transparent
                     border.width: 0
 
@@ -625,9 +626,9 @@ FocusScope {
                         radius: width / 2
                         color: cellRect.isToday
                             ? "#f1f1f3"
-                            : (cellRect.isSelected ? Qt.rgba(1, 1, 1, 0.14) : StyleTokens.transparent)
+                            : (cellRect.isSelected ? TideTheme.fgA(0.14) : StyleTokens.transparent)
                         border.width: cellRect.isSelected && !cellRect.isToday ? 1 : 0
-                        border.color: Qt.rgba(1, 1, 1, 0.20)
+                        border.color: TideTheme.fgA(0.20)
 
                         Text {
                             anchors.centerIn: parent
@@ -673,7 +674,7 @@ FocusScope {
                 anchors.top: parent.top
                 width: parent.width
                 height: 1
-                color: Qt.rgba(1, 1, 1, 0.09)
+                color: TideTheme.fgA(0.09)
             }
 
             RowLayout {

@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 
 // Timer panel: Standard countdown presets + Pomodoro sessions (see the Notchy reference screenshots).
 // State and the 1 s tick are owned by DynamicIslandWindow so a running timer survives closing the panel.
@@ -23,9 +24,9 @@ Item {
     signal requestSetMode(string mode, int total)
     signal requestReset
 
-    readonly property color focusColor: "#ff9f0a"
-    readonly property color breakColor: "#30d158"
-    readonly property color standardColor: "#0a84ff"
+    readonly property color focusColor: TideTheme.orange
+    readonly property color breakColor: TideTheme.green
+    readonly property color standardColor: TideTheme.blue
     readonly property color accent: pomodoroMode === "focus" ? focusColor : pomodoroMode === "short" ? breakColor : standardColor
 
     readonly property bool sessionActive: pomodoroRunning || pomodoroRemaining < pomodoroTotal
@@ -81,9 +82,9 @@ Item {
         width: 180
         height: 30
         radius: 15
-        color: Qt.rgba(1, 1, 1, 0.08)
+        color: TideTheme.fgA(0.08)
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.08)
+        border.color: TideTheme.fgA(0.08)
         opacity: root.sessionActive ? 0 : 1
         visible: opacity > 0.01
         Behavior on opacity {
@@ -130,7 +131,7 @@ Item {
                         font.family: root.textFontFamily
                         font.pixelSize: 11
                         font.weight: Font.DemiBold
-                        color: root.tab === modelData.key ? "#111111" : Qt.rgba(1, 1, 1, 0.65)
+                        color: root.tab === modelData.key ? TideTheme.pill : TideTheme.fgA(0.65)
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -156,7 +157,7 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "Set a Timer"
-                color: "white"
+                color: TideTheme.fg
                 font.family: root.textFontFamily
                 font.pixelSize: 16
                 font.weight: Font.Bold
@@ -164,7 +165,7 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "Pick a duration to start a countdown"
-                color: Qt.rgba(1, 1, 1, 0.4)
+                color: TideTheme.fgA(0.4)
                 font.family: root.textFontFamily
                 font.pixelSize: 11
             }
@@ -182,7 +183,7 @@ Item {
                     width: 56
                     height: 56
                     radius: 28
-                    color: presetArea.pressed ? Qt.rgba(1, 1, 1, 0.20) : presetArea.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.09)
+                    color: presetArea.pressed ? TideTheme.fgA(0.20) : presetArea.containsMouse ? TideTheme.fgA(0.14) : TideTheme.fgA(0.09)
                     scale: presetArea.pressed ? 0.94 : 1.0
                     Behavior on color {
                         ColorAnimation {
@@ -201,7 +202,7 @@ Item {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: modelData
-                            color: "white"
+                            color: TideTheme.fg
                             font.family: root.textFontFamily
                             font.pixelSize: 19
                             font.weight: Font.Bold
@@ -209,7 +210,7 @@ Item {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: "min"
-                            color: Qt.rgba(1, 1, 1, 0.45)
+                            color: TideTheme.fgA(0.45)
                             font.family: root.textFontFamily
                             font.pixelSize: 9
                         }
@@ -233,7 +234,7 @@ Item {
             width: 230
             height: 28
             radius: 14
-            color: customArea.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.07)
+            color: customArea.containsMouse ? TideTheme.fgA(0.12) : TideTheme.fgA(0.07)
             Behavior on color {
                 ColorAnimation {
                     duration: 120
@@ -249,12 +250,12 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: 12
-                    color: minusArea.pressed ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.06)
+                    color: minusArea.pressed ? TideTheme.fgA(0.18) : TideTheme.fgA(0.06)
                 }
                 Text {
                     anchors.centerIn: parent
                     text: "\u2212"
-                    color: "white"
+                    color: TideTheme.fg
                     font.pixelSize: 14
                     font.family: root.textFontFamily
                 }
@@ -269,7 +270,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "Custom \u00b7 " + root.customMinutes + (root.customMinutes === 1 ? " minute" : " minutes")
-                color: Qt.rgba(1, 1, 1, 0.75)
+                color: TideTheme.fgA(0.75)
                 font.family: root.textFontFamily
                 font.pixelSize: 11
                 font.weight: Font.Medium
@@ -295,12 +296,12 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: 12
-                    color: plusArea.pressed ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.06)
+                    color: plusArea.pressed ? TideTheme.fgA(0.18) : TideTheme.fgA(0.06)
                 }
                 Text {
                     anchors.centerIn: parent
                     text: "+"
-                    color: "white"
+                    color: TideTheme.fg
                     font.pixelSize: 14
                     font.family: root.textFontFamily
                 }
@@ -348,7 +349,7 @@ Item {
             spacing: 1
             Text {
                 text: "POMODORO"
-                color: Qt.rgba(1, 1, 1, 0.4)
+                color: TideTheme.fgA(0.4)
                 font.family: root.textFontFamily
                 font.pixelSize: 9
                 font.weight: Font.DemiBold
@@ -356,14 +357,14 @@ Item {
             }
             Text {
                 text: "Stay in flow"
-                color: "white"
+                color: TideTheme.fg
                 font.family: root.textFontFamily
                 font.pixelSize: 16
                 font.weight: Font.Bold
             }
             Text {
                 text: "Pick a session \u2014 focus, then a short break."
-                color: Qt.rgba(1, 1, 1, 0.4)
+                color: TideTheme.fgA(0.4)
                 font.family: root.textFontFamily
                 font.pixelSize: 11
             }
@@ -383,7 +384,7 @@ Item {
                         sub: "Deep work",
                         mins: 25,
                         icon: "\uf017",
-                        col: "#ff9f0a"
+                        col: TideTheme.orange
                     },
                     {
                         mode: "short",
@@ -391,14 +392,14 @@ Item {
                         sub: "Step away",
                         mins: 5,
                         icon: "\uf0f4",
-                        col: "#30d158"
+                        col: TideTheme.green
                     }
                 ]
                 delegate: Rectangle {
                     width: 440
                     height: 40
                     radius: 12
-                    color: rowArea.pressed ? Qt.rgba(1, 1, 1, 0.12) : rowArea.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.055)
+                    color: rowArea.pressed ? TideTheme.fgA(0.12) : rowArea.containsMouse ? TideTheme.fgA(0.09) : TideTheme.fgA(0.055)
                     Behavior on color {
                         ColorAnimation {
                             duration: 120
@@ -428,14 +429,14 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         Text {
                             text: modelData.title
-                            color: "white"
+                            color: TideTheme.fg
                             font.family: root.textFontFamily
                             font.pixelSize: 12
                             font.weight: Font.DemiBold
                         }
                         Text {
                             text: modelData.sub
-                            color: Qt.rgba(1, 1, 1, 0.38)
+                            color: TideTheme.fgA(0.38)
                             font.family: root.textFontFamily
                             font.pixelSize: 10
                         }
@@ -446,7 +447,7 @@ Item {
                         anchors.rightMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.mins + " min"
-                        color: Qt.rgba(1, 1, 1, 0.55)
+                        color: TideTheme.fgA(0.55)
                         font.family: root.textFontFamily
                         font.pixelSize: 11
                         font.weight: Font.Medium
@@ -459,7 +460,7 @@ Item {
                         text: "\uf054"
                         font.family: root.iconFontFamily
                         font.pixelSize: 9
-                        color: Qt.rgba(1, 1, 1, 0.3)
+                        color: TideTheme.fgA(0.3)
                     }
 
                     MouseArea {
@@ -484,26 +485,26 @@ Item {
                         value: root.statsToday,
                         label: "today",
                         icon: "\uf058",
-                        col: "#ff9f0a"
+                        col: TideTheme.orange
                     },
                     {
                         value: root.statsStreak,
                         label: "streak",
                         icon: "\uf06d",
-                        col: "#ff9f0a"
+                        col: TideTheme.orange
                     },
                     {
                         value: root.statsTotal,
                         label: "total",
                         icon: "\uf201",
-                        col: "#ff9f0a"
+                        col: TideTheme.orange
                     }
                 ]
                 delegate: Rectangle {
                     width: (440 - 16) / 3
                     height: 24
                     radius: 12
-                    color: Qt.rgba(1, 1, 1, 0.055)
+                    color: TideTheme.fgA(0.055)
 
                     Row {
                         anchors.centerIn: parent
@@ -518,7 +519,7 @@ Item {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.value
-                            color: "white"
+                            color: TideTheme.fg
                             font.family: root.textFontFamily
                             font.pixelSize: 11
                             font.weight: Font.Bold
@@ -526,7 +527,7 @@ Item {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.label
-                            color: Qt.rgba(1, 1, 1, 0.4)
+                            color: TideTheme.fgA(0.4)
                             font.family: root.textFontFamily
                             font.pixelSize: 10
                         }
@@ -555,7 +556,7 @@ Item {
                     ctx.reset();
                     ctx.beginPath();
                     ctx.arc(width / 2, height / 2, 56, 0, Math.PI * 2);
-                    ctx.strokeStyle = Qt.rgba(1, 1, 1, 0.08);
+                    ctx.strokeStyle = TideTheme.fgA(0.08);
                     ctx.lineWidth = 7;
                     ctx.stroke();
                 }
@@ -588,7 +589,7 @@ Item {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.formatTime(root.pomodoroRemaining)
-                    color: root.pomodoroRunning ? "white" : Qt.rgba(1, 1, 1, 0.6)
+                    color: root.pomodoroRunning ? TideTheme.fg : TideTheme.fgA(0.6)
                     font.family: root.textFontFamily
                     font.pixelSize: root.pomodoroRemaining >= 3600 ? 22 : 28
                     font.weight: Font.Light
@@ -613,14 +614,14 @@ Item {
                 spacing: 2
                 Text {
                     text: root.pomodoroMode === "focus" ? "Stay in flow" : root.pomodoroMode === "short" ? "Take a breather" : "Countdown"
-                    color: "white"
+                    color: TideTheme.fg
                     font.family: root.textFontFamily
                     font.pixelSize: 16
                     font.weight: Font.Bold
                 }
                 Text {
                     text: Math.round(root.pomodoroTotal / 60) + " min \u00b7 " + Math.round(root.progress * 100) + "% done"
-                    color: Qt.rgba(1, 1, 1, 0.4)
+                    color: TideTheme.fgA(0.4)
                     font.family: root.textFontFamily
                     font.pixelSize: 11
                 }
@@ -633,7 +634,7 @@ Item {
                     width: 96
                     height: 30
                     radius: 15
-                    color: root.pomodoroRunning ? Qt.rgba(1, 1, 1, 0.12) : root.accent
+                    color: root.pomodoroRunning ? TideTheme.fgA(0.12) : root.accent
                     Behavior on color {
                         ColorAnimation {
                             duration: 150
@@ -647,7 +648,7 @@ Item {
                             text: root.pomodoroRunning ? "\uf04c" : "\uf04b"
                             font.family: root.iconFontFamily
                             font.pixelSize: 10
-                            color: root.pomodoroRunning ? "white" : "#111111"
+                            color: root.pomodoroRunning ? TideTheme.fg : TideTheme.pill
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
@@ -655,7 +656,7 @@ Item {
                             font.family: root.textFontFamily
                             font.pixelSize: 11
                             font.weight: Font.DemiBold
-                            color: root.pomodoroRunning ? "white" : "#111111"
+                            color: root.pomodoroRunning ? TideTheme.fg : TideTheme.pill
                         }
                     }
                     MouseArea {
@@ -669,11 +670,11 @@ Item {
                     width: 70
                     height: 30
                     radius: 15
-                    color: resetMouse.pressed ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.07)
+                    color: resetMouse.pressed ? TideTheme.fgA(0.16) : TideTheme.fgA(0.07)
                     Text {
                         anchors.centerIn: parent
                         text: "Reset"
-                        color: Qt.rgba(1, 1, 1, 0.6)
+                        color: TideTheme.fgA(0.6)
                         font.family: root.textFontFamily
                         font.pixelSize: 11
                     }
