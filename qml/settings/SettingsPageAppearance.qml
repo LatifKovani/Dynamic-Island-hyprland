@@ -7,7 +7,7 @@ SettingsPage {
 
         SettingsRow {
             title: "Colour theme"
-            description: TideTheme.name + " - switch with the theme picker (Super+Ctrl+T) or: tide-theme apply <id>"
+            description: TideTheme.name + " - switch with the theme picker (Super+Shift+T) or: tide-theme apply <id>"
             last: true
         }
     }
