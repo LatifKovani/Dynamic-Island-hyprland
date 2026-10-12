@@ -117,10 +117,10 @@ PanelWindow {
     implicitHeight: root.overviewVisible ? Math.max(Math.ceil(4 + root.connectivityDetailHeight + 12), Math.ceil(4 + root.overviewCapsuleHeight + 8), Math.ceil(root.controlCenterWindowHeight)) : Math.max(Math.ceil(4 + root.connectivityDetailHeight + 12), Math.ceil(root.controlCenterWindowHeight))
     exclusiveZone: 45
     aboveWindows: true
-    focusable: islandContainer.appLauncherLayerVisible || islandContainer.polkitAuthLayerVisible || islandContainer.wallpaperPickerLayerVisible || islandContainer.clipboardHistoryLayerVisible || islandContainer.monthCalendarLayerVisible || islandContainer.weatherLayerVisible || (islandContainer.fileShelfLayerVisible && islandContainer.fileShelfOpenedManually) || (root.monitorFocused && (root.overviewVisible || root.connectivityPromptActive || islandContainer.powerMenuLayerVisible || (islandContainer.expandedLayerVisible && !islandContainer.expandedByPlayerAutoOpen)))
+    focusable: true
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: {
-        if (islandContainer.wallpaperPickerLayerVisible || islandContainer.clipboardHistoryLayerVisible || islandContainer.monthCalendarLayerVisible || islandContainer.weatherLayerVisible || (islandContainer.fileShelfLayerVisible && islandContainer.fileShelfOpenedManually))
+        if (islandContainer.wallpaperPickerLayerVisible || islandContainer.themePickerLayerVisible || islandContainer.clipboardHistoryLayerVisible || islandContainer.monthCalendarLayerVisible || islandContainer.weatherLayerVisible || (islandContainer.fileShelfLayerVisible && islandContainer.fileShelfOpenedManually))
             return WlrKeyboardFocus.Exclusive;
         if (!root.monitorFocused)
             return WlrKeyboardFocus.None;
@@ -336,6 +336,20 @@ PanelWindow {
     }
 
     Qml.Timer {
+        id: pickerFocusTimer
+        interval: 120
+        repeat: false
+        onTriggered: {
+            root.requestActivate();
+            islandContainer.forceActiveFocus();
+            if (islandContainer.wallpaperPickerLayerVisible && wallpaperPickerLoader.item)
+                wallpaperPickerLoader.item.forceActiveFocus();
+            else if (islandContainer.themePickerLayerVisible && themePickerLoader.item)
+                themePickerLoader.item.forceActiveFocus();
+        }
+    }
+
+    Qml.Timer {
         id: overviewRevealTimer
         interval: 0
         repeat: false
@@ -400,7 +414,7 @@ PanelWindow {
     FocusScope {
         id: islandContainer
         anchors.fill: parent
-        focus: root.monitorFocused && (root.overviewVisible || root.connectivityPromptActive || islandContainer.appLauncherLayerVisible || islandContainer.powerMenuLayerVisible)
+        focus: root.monitorFocused && (root.overviewVisible || root.connectivityPromptActive || islandContainer.appLauncherLayerVisible || islandContainer.powerMenuLayerVisible || islandContainer.wallpaperPickerLayerVisible || islandContainer.themePickerLayerVisible)
 
         property real lockUnlockCapsuleWidth: 170
         property bool lockUnlockResetting: false
@@ -1403,6 +1417,9 @@ PanelWindow {
             islandState = "wallpaper_picker";
             mainCapsule.displayedWidth = mainCapsule.baseTargetWidth;
             stopAutoHideTimer();
+            root.requestActivate();
+            islandContainer.forceActiveFocus();
+            pickerFocusTimer.restart();
         }
 
         function showThemePicker() {
@@ -1412,6 +1429,9 @@ PanelWindow {
             islandState = "theme_picker";
             mainCapsule.displayedWidth = mainCapsule.baseTargetWidth;
             stopAutoHideTimer();
+            root.requestActivate();
+            islandContainer.forceActiveFocus();
+            pickerFocusTimer.restart();
         }
 
         function dragCarriesFiles(dragEvent) {
@@ -1462,6 +1482,7 @@ PanelWindow {
             cancelSideSwipeSettle();
             abortSideTransientMode();
             clearTransientCapsule();
+            clipboardHistoryCloseTimer.stop();
             islandState = "clipboard_history";
             mainCapsule.displayedWidth = mainCapsule.baseTargetWidth;
             stopAutoHideTimer();
@@ -1626,6 +1647,15 @@ PanelWindow {
                     islandContainer.controlCenterOpenedByHover = false;
                     islandContainer.smartRestoreState();
                 }
+            }
+        }
+        Qml.Timer {
+            id: clipboardHistoryCloseTimer
+            interval: 400
+            onTriggered: {
+                const clipboard = clipboardHistoryLoader.item;
+                if (islandContainer.islandState === "clipboard_history" && clipboard && !clipboard.pointerActive && !clipboard.keyboardActive)
+                    islandContainer.smartRestoreState();
             }
         }
         // Safety net: if a "pointer left" event is ever missed, start the matching close timer.
@@ -2671,7 +2701,15 @@ PanelWindow {
                 anchors.fill: parent
                 property bool keepAlive: false
                 active: islandContainer.wallpaperPickerLayerVisible || keepAlive
-                onLoaded: keepAlive = true
+                onLoaded: {
+                    keepAlive = true;
+                    if (islandContainer.wallpaperPickerLayerVisible)
+                        item.forceActiveFocus();
+                }
+                onVisibleChanged: {
+                    if (visible && item)
+                        item.forceActiveFocus();
+                }
                 asynchronous: false
                 visible: islandContainer.wallpaperPickerLayerVisible
                 sourceComponent: Component {
@@ -2689,7 +2727,15 @@ PanelWindow {
                 anchors.fill: parent
                 property bool keepAlive: false
                 active: islandContainer.themePickerLayerVisible || keepAlive
-                onLoaded: keepAlive = true
+                onLoaded: {
+                    keepAlive = true;
+                    if (islandContainer.themePickerLayerVisible)
+                        item.forceActiveFocus();
+                }
+                onVisibleChanged: {
+                    if (visible && item)
+                        item.forceActiveFocus();
+                }
                 asynchronous: false
                 visible: islandContainer.themePickerLayerVisible
                 sourceComponent: Component {
@@ -2802,7 +2848,18 @@ PanelWindow {
                 anchors.fill: parent
                 property bool keepAlive: false
                 active: islandContainer.clipboardHistoryLayerVisible || keepAlive
-                onLoaded: keepAlive = true
+                onLoaded: {
+                    keepAlive = true;
+                    item.activityChanged.connect(function() {
+                        const clipboard = clipboardHistoryLoader.item;
+                        if (!clipboard || islandContainer.islandState !== "clipboard_history")
+                            return;
+                        if (clipboard.pointerActive || clipboard.keyboardActive)
+                            clipboardHistoryCloseTimer.stop();
+                        else
+                            clipboardHistoryCloseTimer.restart();
+                    });
+                }
                 asynchronous: false
                 visible: islandContainer.clipboardHistoryLayerVisible
                 sourceComponent: Component {
