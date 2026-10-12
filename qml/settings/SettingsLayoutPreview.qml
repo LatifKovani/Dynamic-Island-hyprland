@@ -1,7 +1,7 @@
 import QtQuick
 
 // A scaled-down sketch of the control center, drawn from the same order / hidden lists
-// the real panel uses. Block heights match the real ones (closed drawer).
+// the real panel uses. Block heights match the real ones .
 Item {
     id: root
 
@@ -9,7 +9,7 @@ Item {
     property var hidden: []
     property bool showHeader: true
 
-    readonly property var known: ["connectivity", "drawer", "display", "sound", "notifications"]
+    readonly property var known: ["connectivity", "sound", "display", "notifications"]
     readonly property real previewScale: 0.62
     readonly property real gap: 12
 
@@ -32,14 +32,12 @@ Item {
     readonly property bool headerOn: showHeader || visibleSections.length === 0
 
     function heightOf(id) {
-        return id === "connectivity" ? 80 : (id === "drawer" ? 20 : (id === "notifications" ? 200 : 76));
+        return id === "connectivity" ? 104 : (id === "notifications" ? 164 : 52);
     }
     function labelOf(id) {
         switch (id) {
         case "connectivity":
-            return "Wi-Fi  \u00b7  Bluetooth";
-        case "drawer":
-            return "Drawer";
+            return "Quick tiles";
         case "display":
             return "Display";
         case "sound":
@@ -96,12 +94,12 @@ Item {
 
                     width: parent.width
                     height: root.heightOf(modelData) * root.previewScale
-                    radius: modelData === "drawer" ? height / 2 : 9
-                    color: modelData === "drawer" ? SettingsTheme.track : SettingsTheme.panelRaised
+                    radius: 9
+                    color: SettingsTheme.panelRaised
 
                     Text {
                         anchors.centerIn: parent
-                        visible: modelData !== "drawer"
+                        visible: true
                         text: root.labelOf(modelData)
                         color: SettingsTheme.text
                         font.pixelSize: 11

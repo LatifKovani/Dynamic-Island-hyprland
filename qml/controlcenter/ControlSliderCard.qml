@@ -1,7 +1,8 @@
 import QtQuick
 import "../theme"
-import IslandBackend
 
+// Slider card: small title, chevron button, dark track with a theme-accent fill
+// and the icon sitting inside the fill. No knob; drag anywhere on the track.
 Rectangle {
     id: root
 
@@ -19,23 +20,25 @@ Rectangle {
     property real knobSize: 24
     // when true, clicking the card (anywhere but the slider track) emits `opened`
     property bool openable: false
-    property color moduleColor: StyleTokens.module
-    property color moduleHover: StyleTokens.moduleHover
-    property color trackColor: StyleTokens.track
-    property color textPrimary: StyleTokens.textPrimary
-    property color textSecondary: StyleTokens.textSecondary
+    property color moduleColor: TideTheme.card
+    property color moduleHover: TideTheme.cardHover
+    property color trackColor: TideTheme.track
+    property color textPrimary: TideTheme.fg
+    property color textSecondary: TideTheme.fgA(0.65)
     readonly property bool pressed: sliderArea.pressed
 
     function clamp01(nextValue) {
         return Math.max(0, Math.min(1, nextValue));
     }
 
-    radius: 24
+    radius: 22
     color: (sliderArea.containsMouse || cardArea.containsMouse) ? moduleHover : moduleColor
+    border.width: 1
+    border.color: TideTheme.cardBorder
 
     Behavior on color {
         ColorAnimation {
-            duration: StyleTokens.durationControl
+            duration: 140
         }
     }
 
@@ -49,95 +52,92 @@ Rectangle {
         onClicked: root.opened()
     }
 
-    Item {
-        anchors.fill: parent
-        anchors.margins: 12
+    Text {
+        anchors.left: parent.left
+        anchors.leftMargin: 14
+        anchors.top: parent.top
+        anchors.topMargin: 8
+        text: root.title
+        color: TideTheme.fgA(0.6)
+        font.pixelSize: 11
+        font.family: root.textFontFamily
+        font.weight: Font.DemiBold
+    }
+
+    Rectangle {
+        visible: root.openable
+        anchors.right: parent.right
+        anchors.rightMargin: 10
+        anchors.top: parent.top
+        anchors.topMargin: 6
+        width: 18
+        height: 18
+        radius: 9
+        color: TideTheme.fgA(0.10)
 
         Text {
-            anchors.left: parent.left
-            anchors.top: parent.top
-            text: root.title
-            color: root.textPrimary
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: -1
+            text: "›"
+            color: TideTheme.fgA(0.7)
             font.pixelSize: 13
             font.family: root.textFontFamily
             font.weight: Font.DemiBold
         }
+    }
 
-        Text {
-            anchors.right: parent.right
-            anchors.top: parent.top
-            visible: root.openable
-            text: "\u203a"
-            color: StyleTokens.textSubtle
-            font.pixelSize: 17
-            font.family: root.textFontFamily
-            font.weight: Font.DemiBold
+    Rectangle {
+        id: sliderTrack
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 10
+        anchors.rightMargin: 10
+        anchors.bottomMargin: 8
+        height: 18
+        radius: 9
+        color: root.trackColor
+        clip: true
+
+        // fill follows the active theme accent
+        Rectangle {
+            id: fill
+            width: root.value <= 0.001 ? 0 : Math.max(height, Math.min(sliderTrack.width, sliderTrack.width * root.value))
+            height: parent.height
+            radius: parent.radius
+            color: TideTheme.accent
         }
 
-        Rectangle {
-            id: sliderTrack
+        Text {
             anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: 22
-            radius: 11
-            color: root.trackColor
-            clip: true
+            anchors.leftMargin: 7
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.iconText
+            // dark glyph on the fill, light glyph on the empty track
+            color: root.value > 0.001 ? TideTheme.textOnAccent : TideTheme.fgA(0.65)
+            font.pixelSize: 12
+            font.family: root.iconFontFamily
+        }
 
-            Rectangle {
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 10
-                width: 18
-                height: 18
-                radius: 9
-                color: StyleTokens.transparent
+        MouseArea {
+            id: sliderArea
+            anchors.fill: parent
+            hoverEnabled: true
 
-                Text {
-                    anchors.centerIn: parent
-                    text: root.iconText
-                    color: root.textSecondary
-                    font.pixelSize: 13
-                    font.family: root.iconFontFamily
-                }
+            function update(mouseX) {
+                root.valueMoved(root.clamp01(mouseX / width));
             }
 
-            Rectangle {
-                width: root.value <= 0.001 ? 0 : Math.max(34, Math.min(sliderTrack.width, sliderTrack.width * root.value + 1))
-                height: parent.height
-                radius: parent.radius
-                color: StyleTokens.textPrimary
+            onPressed: function (mouse) {
+                root.interactionStarted();
+                update(mouse.x);
             }
-
-            Rectangle {
-                x: Math.max(0, Math.min(parent.width - width, parent.width * root.value - width / 2))
-                y: -1
-                width: root.knobSize
-                height: root.knobSize
-                radius: root.knobSize / 2
-                color: StyleTokens.white
-            }
-
-            MouseArea {
-                id: sliderArea
-                anchors.fill: parent
-                hoverEnabled: true
-
-                function update(mouseX) {
-                    root.valueMoved(root.clamp01(mouseX / width));
-                }
-
-                onPressed: function (mouse) {
-                    root.interactionStarted();
+            onPositionChanged: function (mouse) {
+                if (pressed)
                     update(mouse.x);
-                }
-                onPositionChanged: function (mouse) {
-                    if (pressed)
-                        update(mouse.x);
-                }
-                onReleased: root.commitRequested()
-                onCanceled: root.cancelRequested()
             }
+            onReleased: root.commitRequested()
+            onCanceled: root.cancelRequested()
         }
     }
 }

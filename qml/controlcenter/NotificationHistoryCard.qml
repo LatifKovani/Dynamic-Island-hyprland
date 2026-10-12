@@ -1,5 +1,5 @@
 import QtQuick
-import IslandBackend
+import "../theme"
 
 Rectangle {
     id: root
@@ -10,15 +10,17 @@ Rectangle {
     property var history: []
     property string iconFontFamily: ""
     property string textFontFamily: ""
-    property color moduleColor: StyleTokens.module
-    property color textPrimary: StyleTokens.textPrimary
-    property color textSecondary: StyleTokens.textSecondary
+    property color moduleColor: TideTheme.card
+    property color textPrimary: TideTheme.fg
+    property color textSecondary: TideTheme.fgA(0.65)
 
     // newest first, capped so a long session can't build a huge list
     readonly property var items: history ? history.slice().reverse().slice(0, 30) : []
 
     radius: 24
     color: moduleColor
+    border.width: 1
+    border.color: TideTheme.cardBorder
 
     Item {
         anchors.fill: parent
@@ -29,8 +31,8 @@ Rectangle {
             anchors.left: parent.left
             anchors.top: parent.top
             text: "Notifications"
-            color: root.textPrimary
-            font.pixelSize: 13
+            color: TideTheme.fgA(0.55)
+            font.pixelSize: 12
             font.family: root.textFontFamily
             font.weight: Font.DemiBold
         }
@@ -53,11 +55,14 @@ Rectangle {
         }
 
         Text {
-            anchors.centerIn: parent
+            anchors.left: parent.left
+            anchors.top: heading.bottom
+            anchors.topMargin: 12
             visible: root.items.length === 0
             text: "No notifications"
-            color: root.textSecondary
-            font.pixelSize: 12
+            color: TideTheme.fg
+            font.pixelSize: 14
+            font.weight: Font.DemiBold
             font.family: root.textFontFamily
         }
 

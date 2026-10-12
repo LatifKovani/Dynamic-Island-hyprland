@@ -2,6 +2,7 @@ import QtQuick
 import QtQml as Qml
 import Quickshell
 import Quickshell.Io
+import "../theme"
 import IslandBackend
 
 // Display detail page: per-monitor brightness, scale, resolution / refresh rate, and Night Light.
@@ -442,7 +443,7 @@ Item {
             Text {
                 visible: root.monitorsLoaded && root.monitors.length === 0
                 text: "No monitors reported by Hyprland"
-                color: StyleTokens.textMuted
+                color: TideTheme.fgA(0.5)
                 font.pixelSize: 11
                 font.family: root.textFontFamily
                 leftPadding: 4
@@ -460,7 +461,7 @@ Item {
                     width: content.width
                     height: inner.implicitHeight + 24
                     radius: 20
-                    color: StyleTokens.module
+                    color: TideTheme.card
 
                     Column {
                         id: inner
@@ -480,11 +481,11 @@ Item {
                                 width: 26
                                 height: 26
                                 radius: 13
-                                color: card.modelData.focused ? StyleTokens.accent : StyleTokens.track
+                                color: card.modelData.focused ? TideTheme.accent : TideTheme.track
                                 Text {
                                     anchors.centerIn: parent
                                     text: root.glyphMonitor
-                                    color: card.modelData.focused ? StyleTokens.module : StyleTokens.textSecondary
+                                    color: card.modelData.focused ? TideTheme.textOnAccent : TideTheme.fgA(0.65)
                                     font.pixelSize: 14
                                     font.family: root.iconFontFamily
                                 }
@@ -496,14 +497,14 @@ Item {
                                 spacing: 1
                                 Text {
                                     text: card.modelData.name
-                                    color: StyleTokens.textPrimaryBright
+                                    color: TideTheme.fg
                                     font.pixelSize: 12
                                     font.family: root.textFontFamily
                                     font.weight: Font.DemiBold
                                 }
                                 Text {
                                     text: card.modelData.width + "\u00d7" + card.modelData.height + "  \u00b7  " + root.hz(card.modelData.refreshRate) + "  \u00b7  " + root.scaleLabel(card.modelData.scale)
-                                    color: StyleTokens.textMuted
+                                    color: TideTheme.fgA(0.5)
                                     font.pixelSize: 10
                                     font.family: root.textFontFamily
                                 }
@@ -513,7 +514,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: card.modelData.focused
                                 text: "focused"
-                                color: StyleTokens.accent
+                                color: TideTheme.accent
                                 font.pixelSize: 10
                                 font.family: root.textFontFamily
                                 font.weight: Font.Medium
@@ -550,7 +551,7 @@ Item {
                                     width: (inner.width - 4 * 6) / 5
                                     height: 26
                                     radius: 13
-                                    color: selected ? StyleTokens.accent : (chipMouse.containsMouse ? StyleTokens.moduleHover : StyleTokens.track)
+                                    color: selected ? TideTheme.accent : (chipMouse.containsMouse ? TideTheme.cardHover : TideTheme.track)
                                     Behavior on color {
                                         ColorAnimation {
                                             duration: StyleTokens.durationFast
@@ -559,7 +560,7 @@ Item {
                                     Text {
                                         anchors.centerIn: parent
                                         text: root.scaleLabel(chip.modelData)
-                                        color: chip.selected ? StyleTokens.module : StyleTokens.textPrimary
+                                        color: chip.selected ? TideTheme.textOnAccent : TideTheme.fg
                                         font.pixelSize: 11
                                         font.family: root.textFontFamily
                                         font.weight: Font.DemiBold
@@ -582,7 +583,7 @@ Item {
                                 anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "Resolution"
-                                color: StyleTokens.textMuted
+                                color: TideTheme.fgA(0.5)
                                 font.pixelSize: 10
                                 font.family: root.textFontFamily
                             }
@@ -590,7 +591,7 @@ Item {
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: root.modeLabel(card.modelData) + "   " + (card.expanded ? "\u2039" : "\u203a")
-                                color: StyleTokens.textPrimary
+                                color: TideTheme.fg
                                 font.pixelSize: 11
                                 font.family: root.textFontFamily
                                 font.weight: Font.DemiBold
@@ -612,9 +613,9 @@ Item {
                                     required property var modelData
                                     width: inner.width
                                     height: 30
-                                    baseColor: StyleTokens.track
-                                    hoverColor: StyleTokens.moduleHover
-                                    selectedColor: StyleTokens.cardFillActive
+                                    baseColor: TideTheme.track
+                                    hoverColor: TideTheme.cardHover
+                                    selectedColor: TideTheme.withAlpha(TideTheme.accent, 0.22)
                                     iconFontFamily: root.iconFontFamily
                                     textFontFamily: root.textFontFamily
                                     label: modelData.label
@@ -633,7 +634,7 @@ Item {
                 width: content.width
                 height: nightInner.implicitHeight + 24
                 radius: 20
-                color: StyleTokens.module
+                color: TideTheme.card
 
                 Column {
                     id: nightInner
@@ -652,11 +653,11 @@ Item {
                             width: 26
                             height: 26
                             radius: 13
-                            color: root.provider && root.provider.nightLightEnabled ? StyleTokens.accent : StyleTokens.track
+                            color: root.provider && root.provider.nightLightEnabled ? TideTheme.accent : TideTheme.track
                             Text {
                                 anchors.centerIn: parent
                                 text: root.glyphMoon
-                                color: root.provider && root.provider.nightLightEnabled ? StyleTokens.module : StyleTokens.textSecondary
+                                color: root.provider && root.provider.nightLightEnabled ? TideTheme.textOnAccent : TideTheme.fgA(0.65)
                                 font.pixelSize: 13
                                 font.family: root.iconFontFamily
                             }
@@ -668,14 +669,14 @@ Item {
                             spacing: 1
                             Text {
                                 text: "Night Light"
-                                color: StyleTokens.textPrimaryBright
+                                color: TideTheme.fg
                                 font.pixelSize: 12
                                 font.family: root.textFontFamily
                                 font.weight: Font.DemiBold
                             }
                             Text {
                                 text: (root.provider ? root.provider.nightLightTemperature : 0) + " K"
-                                color: StyleTokens.textMuted
+                                color: TideTheme.fgA(0.5)
                                 font.pixelSize: 10
                                 font.family: root.textFontFamily
                             }
@@ -687,7 +688,7 @@ Item {
                             height: 24
                             radius: 12
                             readonly property bool on: !!(root.provider && root.provider.nightLightEnabled)
-                            color: on ? StyleTokens.accent : StyleTokens.switchOff
+                            color: on ? TideTheme.accent : TideTheme.fgA(0.18)
                             opacity: root.provider && root.provider.nightLightBusy ? 0.5 : 1
                             Behavior on color {
                                 ColorAnimation {
@@ -700,7 +701,7 @@ Item {
                                 radius: 9
                                 y: 3
                                 x: parent.on ? 19 : 3
-                                color: StyleTokens.white
+                                color: TideTheme.fg
                                 Behavior on x {
                                     NumberAnimation {
                                         duration: 140

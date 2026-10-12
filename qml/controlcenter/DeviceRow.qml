@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import IslandBackend
 
 // One selectable row (output / input device, resolution mode) with an icon badge and a check mark.
@@ -12,9 +13,9 @@ Rectangle {
     property bool selected: false
     property string iconFontFamily: ""
     property string textFontFamily: ""
-    property color baseColor: StyleTokens.module
-    property color hoverColor: StyleTokens.moduleHover
-    property color selectedColor: StyleTokens.module
+    property color baseColor: TideTheme.card
+    property color hoverColor: TideTheme.cardHover
+    property color selectedColor: TideTheme.card
     readonly property bool hovered: rowMouse.containsMouse
 
     height: 36
@@ -35,11 +36,11 @@ Rectangle {
         height: 24
         radius: 12
         visible: row.glyph !== ""
-        color: row.selected ? StyleTokens.accent : StyleTokens.track
+        color: row.selected ? TideTheme.accent : TideTheme.track
         Text {
             anchors.centerIn: parent
             text: row.glyph
-            color: row.selected ? StyleTokens.module : StyleTokens.textSecondary
+            color: row.selected ? TideTheme.textOnAccent : TideTheme.fgA(0.65)
             font.pixelSize: 13
             font.family: row.iconFontFamily
         }
@@ -51,7 +52,7 @@ Rectangle {
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
         text: row.label
-        color: row.selected ? StyleTokens.textPrimaryBright : StyleTokens.textPrimary
+        color: row.selected ? TideTheme.fg : TideTheme.fg
         font.pixelSize: 12
         font.family: row.textFontFamily
         font.weight: row.selected ? Font.DemiBold : Font.Normal
@@ -64,7 +65,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         visible: row.selected
         text: "\u2713"
-        color: StyleTokens.accent
+        color: TideTheme.accent
         font.pixelSize: 12
         font.family: row.textFontFamily
         font.weight: Font.Bold
