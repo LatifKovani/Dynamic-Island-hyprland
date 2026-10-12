@@ -3,7 +3,7 @@ import QtQml as Qml
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
-import IslandBackend
+import "../theme"
 
 // Sound detail page: pick output / input device, set their volume and per-app volumes.
 // Talks to PipeWire directly (Quickshell.Services.Pipewire); default devices are switched with wpctl.
@@ -153,7 +153,7 @@ Item {
             Text {
                 visible: root.sinks.length === 0
                 text: "No output devices found"
-                color: StyleTokens.textMuted
+                color: TideTheme.fgA(0.5)
                 font.pixelSize: 11
                 font.family: root.textFontFamily
                 leftPadding: 4
@@ -197,7 +197,7 @@ Item {
             Text {
                 visible: root.sources.length === 0
                 text: "No input devices found"
-                color: StyleTokens.textMuted
+                color: TideTheme.fgA(0.5)
                 font.pixelSize: 11
                 font.family: root.textFontFamily
                 leftPadding: 4
@@ -235,7 +235,7 @@ Item {
                     width: content.width
                     height: 62
                     radius: 14
-                    color: StyleTokens.module
+                    color: TideTheme.card
 
                     Text {
                         anchors.left: parent.left
@@ -245,7 +245,7 @@ Item {
                         anchors.top: parent.top
                         anchors.topMargin: 9
                         text: root.appLabel(appCard.modelData)
-                        color: StyleTokens.textPrimary
+                        color: TideTheme.fg
                         font.pixelSize: 12
                         font.family: root.textFontFamily
                         font.weight: Font.DemiBold

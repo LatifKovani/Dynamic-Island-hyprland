@@ -32,13 +32,8 @@ SettingsPage {
             sections: [
                 {
                     id: "connectivity",
-                    label: "Wi-Fi and Bluetooth cards",
-                    description: "Toggle and open the network / device lists"
-                },
-                {
-                    id: "drawer",
-                    label: "Battery, Night Light and Focus drawer",
-                    description: "Pull-down handle. Focus and Night Light live in here"
+                    label: "Quick tiles",
+                    description: "Wi-Fi, Bluetooth, Focus, Battery mode, Lock and Night Light"
                 },
                 {
                     id: "display",

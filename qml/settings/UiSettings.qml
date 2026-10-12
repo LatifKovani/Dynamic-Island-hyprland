@@ -137,7 +137,7 @@ Singleton {
     }
 
     function resetControlCenter() {
-        store.ccOrder = ["connectivity", "drawer", "display", "sound", "notifications"];
+        store.ccOrder = ["connectivity", "sound", "display", "notifications"];
         store.ccHidden = [];
         store.ccShowHeader = true;
     }
@@ -229,7 +229,7 @@ Singleton {
             property var launcherFavourites: ["Brave", "kitty", "Spotify", "Neovim", "Visual Studio Code"]
             property var launcherHidden: ["Avahi Zeroconf Browser", "Avahi SSH Server Browser", "Avahi VNC Server Browser", "Bluetooth Adapters", "A Photo Tool (Libre)"]
 
-            property var ccOrder: ["connectivity", "drawer", "display", "sound", "notifications"]
+            property var ccOrder: ["connectivity", "sound", "display", "notifications"]
             property var ccHidden: []
             property bool ccShowHeader: true
 

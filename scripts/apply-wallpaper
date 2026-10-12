@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+state="${XDG_CONFIG_HOME:-$HOME/.config}/tide-island/wallpaper-path"
+fallback="$HOME/Pictures/Wallpapers/DuoDAy+2.jpg"
+
+wallpaper="$fallback"
+if [[ -s "$state" ]]; then
+    IFS= read -r saved < "$state"
+    if [[ -n "$saved" && -f "$saved" ]]; then
+        wallpaper="$saved"
+    fi
+fi
+
+awww img "$wallpaper" --transition-type center --transition-step 5 --transition-fps 60

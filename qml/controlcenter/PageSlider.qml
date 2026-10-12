@@ -1,5 +1,5 @@
 import QtQuick
-import IslandBackend
+import "../theme"
 
 // Thin pill slider used on the Display / Sound pages (accent fill, icon on the left).
 // Bind `value` (0..1); react to `moved` while dragging and `committed` on release.
@@ -16,8 +16,8 @@ Item {
     property string textFontFamily: ""
     property bool showPercent: true
     property string valueText: ""
-    property color fillColor: StyleTokens.accent
-    property color trackColor: StyleTokens.track
+    property color fillColor: TideTheme.accent
+    property color trackColor: TideTheme.track
     property bool dimmed: false
     readonly property bool pressed: area.pressed
 
@@ -57,7 +57,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.iconText
             // dark glyph sits on the fill, light glyph on the empty track
-            color: root.value > 0.001 ? StyleTokens.module : StyleTokens.textSecondary
+            color: root.value > 0.001 ? TideTheme.textOnAccent : TideTheme.fgA(0.65)
             font.pixelSize: 13
             font.family: root.iconFontFamily
         }
@@ -110,7 +110,7 @@ Item {
         width: 38
         horizontalAlignment: Text.AlignRight
         text: root.valueText !== "" ? root.valueText : Math.round(root.value * 100) + "%"
-        color: StyleTokens.textMuted
+        color: TideTheme.fgA(0.5)
         font.pixelSize: 10
         font.family: root.textFontFamily
         font.weight: Font.Medium

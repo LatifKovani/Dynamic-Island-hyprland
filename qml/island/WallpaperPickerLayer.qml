@@ -127,6 +127,8 @@ FocusScope {
         applyProcess.wallpaperPath = filePath;
         applyProcess.transitionType = transitionTypes[selectedTransitionIndex];
         applyProcess.running = true;
+        persistProcess.wallpaperPath = filePath;
+        persistProcess.running = true;
         root.activeWallpaper = filePath;
         root.closeRequested();
     }
@@ -155,6 +157,19 @@ FocusScope {
         property string wallpaperPath: ""
         property string transitionType: "center"
         command: ["bash", "-c", "awww img '" + wallpaperPath.replace(/'/g, "'\\''") + "'" + " --transition-type " + transitionType + " --transition-step " + root.transitionStep + " --transition-fps " + root.transitionFps + " 2>/dev/null || true"]
+        onExited: running = false
+    }
+
+    Process {
+        id: persistProcess
+        property string wallpaperPath: ""
+        command: ["python3", "-c", "import os, sys, tempfile\n" +
+                  "path = os.path.expanduser('~/.config/tide-island/wallpaper-path')\n" +
+                  "os.makedirs(os.path.dirname(path), exist_ok=True)\n" +
+                  "fd, tmp = tempfile.mkstemp(prefix='.wallpaper-path.', dir=os.path.dirname(path), text=True)\n" +
+                  "with os.fdopen(fd, 'w', encoding='utf-8') as f:\n" +
+                  "    f.write(sys.argv[1] + '\\n')\n" +
+                  "os.replace(tmp, path)\n", wallpaperPath]
         onExited: running = false
     }
 

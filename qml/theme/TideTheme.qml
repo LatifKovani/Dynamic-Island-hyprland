@@ -40,6 +40,13 @@ Singleton {
     readonly property color surface: pick("bg_alt", "#1a1a1a")
     readonly property color terminalBg: pick("bg", "#000000")
 
+    // control center surfaces, derived from the theme text colour so they follow the active theme
+    readonly property color card: fgA(0.075)
+    readonly property color cardHover: fgA(0.12)
+    readonly property color cardBorder: fgA(0.07)
+    readonly property color track: Qt.rgba(0, 0, 0, 0.45)
+    readonly property color textOnAccent: "#0b0b0b"
+
     // accents
     readonly property color accent: pick("accent", "#60a5fa")
     readonly property color accent2: pick("accent2", "#ff9f0a")
