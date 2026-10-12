@@ -4,7 +4,7 @@ import QtQml as Qml
 import Quickshell.Io
 import Quickshell.Widgets
 
-Item {
+FocusScope {
     id: root
 
     signal closeRequested
@@ -23,6 +23,7 @@ Item {
     property int selectedTransitionIndex: 0
 
     focus: true
+    activeFocusOnTab: true
     anchors.fill: parent
     opacity: showCondition ? 1 : 0
 
@@ -39,6 +40,7 @@ Item {
                 scanProcess.running = true;
             else
                 syncCurrentIndex();
+            keyboardFocus.forceActiveFocus();
             focusTimer.restart();
         }
     }
@@ -54,36 +56,67 @@ Item {
         }
     }
 
-    Qml.Timer {
-        id: focusTimer
-        interval: 80
-        repeat: false
-        onTriggered: root.forceActiveFocus()
+    function moveSelection(step) {
+        pathView[step > 0 ? "incrementCurrentIndex" : "decrementCurrentIndex"]();
     }
 
-    Keys.onPressed: event => {
+    function applyCurrent() {
+        if (allWallpapers.count > 0)
+            root.applyWallpaper(allWallpapers.get(pathView.currentIndex).filePath);
+    }
+
+    function handleKey(event) {
         switch (event.key) {
-        case Qt.Key_Escape:
-            root.closeRequested();
+        case Qt.Key_Tab:
+            moveSelection(1);
+            event.accepted = true;
+            break;
+        case Qt.Key_Backtab:
+            moveSelection(-1);
             event.accepted = true;
             break;
         case Qt.Key_Right:
-        case Qt.Key_Tab:
-            pathView.incrementCurrentIndex();
+            moveSelection(1);
             event.accepted = true;
             break;
         case Qt.Key_Left:
-        case Qt.Key_Backtab:
-            pathView.decrementCurrentIndex();
+            moveSelection(-1);
             event.accepted = true;
             break;
         case Qt.Key_Return:
         case Qt.Key_Enter:
-            if (allWallpapers.count > 0)
-                root.applyWallpaper(allWallpapers.get(pathView.currentIndex).filePath);
+            applyCurrent();
+            event.accepted = true;
+            break;
+        case Qt.Key_Escape:
+            closeRequested();
             event.accepted = true;
             break;
         }
+    }
+
+    Qml.Timer {
+        id: focusTimer
+        interval: 80
+        repeat: false
+        onTriggered: keyboardFocus.forceActiveFocus()
+    }
+
+    TextInput {
+        id: keyboardFocus
+        anchors.left: parent.left
+        anchors.top: parent.top
+        width: 1
+        height: 1
+        opacity: 0
+        focus: true
+        activeFocusOnTab: false
+        Keys.priority: Keys.BeforeItem
+        Keys.onShortcutOverride: event => {
+            if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
+                event.accepted = true;
+        }
+        Keys.onPressed: event => root.handleKey(event)
     }
 
     ListModel {

@@ -14,6 +14,7 @@ FocusScope {
     id: root
 
     signal closeRequested()
+    signal activityChanged()
 
     property bool showCondition: false
     property string iconFontFamily: ""
@@ -27,6 +28,8 @@ FocusScope {
     property int totalCount: 0
     property var allEntries: []
     property bool cliphistAvailable: true
+    readonly property bool pointerActive: panelHoverHandler.hovered
+    readonly property bool keyboardActive: root.activeFocus
 
     readonly property string helperScriptPath: {
         const candidate = Qt.resolvedUrl("../../scripts/cliphist-helper.sh").toString();
@@ -40,6 +43,14 @@ FocusScope {
     activeFocusOnTab: true
     anchors.fill: parent
     opacity: showCondition ? 1 : 0
+
+    HoverHandler {
+        id: panelHoverHandler
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onHoveredChanged: root.activityChanged()
+    }
+
+    onActiveFocusChanged: activityChanged()
 
     Behavior on opacity {
         NumberAnimation {
