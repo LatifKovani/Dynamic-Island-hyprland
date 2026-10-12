@@ -5,6 +5,7 @@ import Quickshell.Io
 import IslandBackend
 import "qml/island"
 import "qml/settings"
+import "qml/theme"
 
 Scope {
     id: shellRoot
@@ -137,6 +138,30 @@ Scope {
                     ic.showWallpaperPicker();
             });
         }
+        function toggleThemePicker() {
+            shellRoot.forEachWindow(window => {
+                if (!window || !window.islandContainerRef || window.hyprMonitor !== Hyprland.focusedMonitor)
+                    return;
+                const ic = window.islandContainerRef;
+                if (ic.islandState === "theme_picker")
+                    ic.smartRestoreState();
+                else
+                    ic.showThemePicker();
+            });
+        }
+
+        function nextTheme() {
+            TideThemeService.cycle(1);
+        }
+
+        function prevTheme() {
+            TideThemeService.cycle(-1);
+        }
+
+        function setTheme(id: string): void {
+            TideThemeService.apply(id);
+        }
+
         function toggleFileShelf() {
             shellRoot.forEachWindow(window => {
                 if (!window || !window.islandContainerRef || window.hyprMonitor !== Hyprland.focusedMonitor)

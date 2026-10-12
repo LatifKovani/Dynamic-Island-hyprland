@@ -1,0 +1,45 @@
+{
+  "id": "kanagawa",
+  "name": "Kanagawa",
+  "variant": "dark",
+  "order": 60,
+  "colors": {
+    "bg": "#1f1f28",
+    "island": "#16161d",
+    "fg": "#dcd7ba",
+    "fg_dim": "#727169",
+    "accent": "#7e9cd8",
+    "accent2": "#ffa066",
+    "red": "#e46876",
+    "green": "#98bb6c",
+    "yellow": "#e6c384",
+    "blue": "#7e9cd8",
+    "magenta": "#957fb8",
+    "cyan": "#7aa89f",
+    "orange": "#ffa066",
+    "selection": "#2d4f67",
+    "cursor": "#c8c093"
+  },
+  "ansi": [
+    "#16161d",
+    "#c34043",
+    "#76946a",
+    "#c0a36e",
+    "#7e9cd8",
+    "#957fb8",
+    "#6a9589",
+    "#c8c093",
+    "#727169",
+    "#e82424",
+    "#98bb6c",
+    "#e6c384",
+    "#7fb4ca",
+    "#938aa9",
+    "#7aa89f",
+    "#dcd7ba"
+  ],
+  "nvim": {
+    "scheme": "kanagawa"
+  },
+  "wallpaper": ""
+}

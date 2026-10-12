@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import IslandBackend
 
 Item {
@@ -128,7 +129,7 @@ Item {
                 id: titleTextItem
                 width: parent.width
                 text: titleText
-                color: "white"
+                color: TideTheme.fg
                 font.pixelSize: hasTwoLines ? 13 : 15
                 font.family: textFontFamily
                 font.weight: Font.DemiBold

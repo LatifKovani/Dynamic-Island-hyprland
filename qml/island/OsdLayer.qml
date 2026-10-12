@@ -1,5 +1,6 @@
 //-- TODO: Change how notifications come, test with web notification,
 import QtQuick
+import "../theme"
 import IslandBackend
 
 Item {
@@ -57,7 +58,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: iconText
-                color: "white"
+                color: TideTheme.fg
                 font.pixelSize: 15
                 font.family: iconFontFamily
             }
@@ -71,7 +72,7 @@ Item {
             width: 38
             horizontalAlignment: Text.AlignRight
             text: Math.round(Math.max(0, Math.min(1, progress)) * 100) + "%"
-            color: "white"
+            color: TideTheme.fg
             font.pixelSize: 13
             font.family: textFontFamily
             font.weight: Font.DemiBold
@@ -86,13 +87,13 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             height: 8
             radius: 4
-            color: Qt.rgba(1, 1, 1, 0.18)
+            color: TideTheme.fgA(0.18)
 
             Rectangle {
                 width: parent.width * Math.max(0, Math.min(1, progress))
                 height: parent.height
                 radius: parent.radius
-                color: "white"
+                color: TideTheme.fg
             }
         }
     }
@@ -109,7 +110,7 @@ Item {
 
             Text {
                 text: iconText
-                color: "white"
+                color: TideTheme.fg
                 font.pixelSize: 18
                 font.family: iconFontFamily
                 anchors.verticalCenter: parent.verticalCenter
@@ -117,7 +118,7 @@ Item {
 
             Text {
                 text: customText
-                color: "white"
+                color: TideTheme.fg
                 font.pixelSize: 16
                 font.family: textFontFamily
                 font.weight: Font.DemiBold

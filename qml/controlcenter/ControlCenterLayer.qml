@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import QtQml as Qml
 import Quickshell
 import Quickshell.Bluetooth
@@ -113,8 +114,8 @@ Item {
     readonly property color trackColor: StyleTokens.track
     readonly property color textPrimary: StyleTokens.textPrimary
     readonly property color textSecondary: StyleTokens.textSecondary
-    readonly property color cardAccent: StyleTokens.accent
-    readonly property color cardAccentPressed: StyleTokens.accentPressed
+    readonly property color cardAccent: TideTheme.accent
+    readonly property color cardAccentPressed: Qt.darker(TideTheme.accent, 1.15)
     readonly property color cardFillActive: StyleTokens.cardFillActive
     readonly property color cardFillHover: StyleTokens.cardFillHover
     readonly property color buttonFill: StyleTokens.buttonFill
@@ -1143,7 +1144,7 @@ Item {
                             WeatherIcon {
                                 anchors.verticalCenter: parent.verticalCenter
                                 weatherType: controlCenter.weatherService ? controlCenter.weatherService.weatherType : "sunny"
-                                iconColor: controlCenter.weatherService ? controlCenter.weatherService.iconColor : "#f4c542"
+                                iconColor: controlCenter.weatherService ? controlCenter.weatherService.iconColor : TideTheme.yellow
                                 glyph: controlCenter.weatherService ? controlCenter.weatherService.iconGlyph : "\ue30d"
                                 iconFontFamily: controlCenter.iconFontFamily
                                 iconSize: 14
@@ -1188,7 +1189,7 @@ Item {
 
                         readonly property bool roundedEnd: batteryCapacity >= 85
                         readonly property color bodyColor: batteryCapacity <= 20 ? StyleTokens.danger : StyleTokens.white
-                        readonly property color emptyColor: Qt.rgba(1, 1, 1, 0.56)
+                        readonly property color emptyColor: TideTheme.fgA(0.56)
 
                         Rectangle {
                             id: headerBatteryBody
@@ -1250,7 +1251,7 @@ Item {
                                 visible: !isCharging
                                 anchors.centerIn: parent
                                 text: batteryCapacity + ""
-                                color: batteryCapacity <= 20 ? "white" : "black"
+                                color: batteryCapacity <= 20 ? TideTheme.fg : "black"
                                 font.pixelSize: 13
                                 font.family: textFontFamily
                                 font.weight: batteryCapacity <= 20 ? Font.Bold : Font.DemiBold
@@ -1814,7 +1815,7 @@ Item {
                             anchors.top: parent.top
                             anchors.topMargin: 12
                             text: controlCenter.focusGlyph
-                            color: controlCenter.focusEnabled ? StyleTokens.accent : StyleTokens.textDisabled
+                            color: controlCenter.focusEnabled ? TideTheme.accent : StyleTokens.textDisabled
                             font.pixelSize: 16
                             font.family: controlCenter.iconFontFamily
                             z: 1
@@ -1829,7 +1830,7 @@ Item {
                             width: 34
                             height: 20
                             radius: 10
-                            color: controlCenter.focusEnabled ? StyleTokens.accent : StyleTokens.switchOff
+                            color: controlCenter.focusEnabled ? TideTheme.accent : StyleTokens.switchOff
                             opacity: controlCenter.focusBusy ? 0.5 : 1.0
                             z: 1
                             Behavior on color {

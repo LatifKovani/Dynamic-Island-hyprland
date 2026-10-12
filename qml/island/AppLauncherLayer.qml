@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import QtQml as Qml
 import Quickshell
 import Quickshell.Io
@@ -207,7 +208,7 @@ Item {
                 text: "\uf002"
                 font.family: root.iconFontFamily
                 font.pixelSize: 12
-                color: searchInput.activeFocus ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(1, 1, 1, 0.28)
+                color: searchInput.activeFocus ? TideTheme.fgA(0.55) : TideTheme.fgA(0.28)
                 Behavior on color {
                     ColorAnimation {
                         duration: 120
@@ -221,7 +222,7 @@ Item {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Search apps…"
-                color: Qt.rgba(1, 1, 1, 0.28)
+                color: TideTheme.fgA(0.28)
                 font.pixelSize: 13
                 font.family: root.textFontFamily
                 visible: searchInput.text === "" && !searchInput.activeFocus
@@ -235,7 +236,7 @@ Item {
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 verticalAlignment: TextInput.AlignVCenter
-                color: "white"
+                color: TideTheme.fg
                 font.pixelSize: 13
                 font.family: root.textFontFamily
                 clip: true
@@ -246,7 +247,7 @@ Item {
         Rectangle {
             width: parent.width
             height: 1
-            color: Qt.rgba(1, 1, 1, 0.10)
+            color: TideTheme.fgA(0.10)
         }
 
         Item {
@@ -257,7 +258,7 @@ Item {
                 anchors.centerIn: parent
                 visible: !root.appsLoaded || shownApps.count === 0
                 text: !root.appsLoaded ? "Scanning…" : "No results"
-                color: Qt.rgba(1, 1, 1, 0.25)
+                color: TideTheme.fgA(0.25)
                 font.pixelSize: 12
                 font.family: root.textFontFamily
             }
@@ -282,7 +283,7 @@ Item {
                         anchors.leftMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
                         text: section === "favourites" ? "FAVOURITES" : "ALL APPS"
-                        color: Qt.rgba(1, 1, 1, 0.32)
+                        color: TideTheme.fgA(0.32)
                         font.pixelSize: 9
                         font.family: root.textFontFamily
                         font.weight: Font.DemiBold
@@ -295,7 +296,7 @@ Item {
                     width: ListView.view.width
                     height: 36
                     radius: 10
-                    color: (index === root.highlightedIndex) ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
+                    color: (index === root.highlightedIndex) ? TideTheme.fgA(0.14) : "transparent"
                     Behavior on color {
                         ColorAnimation {
                             duration: 80
@@ -309,7 +310,7 @@ Item {
                         width: 3
                         height: parent.height * 0.55
                         radius: 1.5
-                        color: model.section === "favourites" ? "#f59e0b" : "#60a5fa"
+                        color: model.section === "favourites" ? "#f59e0b" : TideTheme.accent
                         opacity: (index === root.highlightedIndex) ? 1 : 0
                         Behavior on opacity {
                             NumberAnimation {
@@ -345,7 +346,7 @@ Item {
                                 text: "\uf11b"
                                 font.family: root.iconFontFamily
                                 font.pixelSize: 13
-                                color: Qt.rgba(1, 1, 1, 0.30)
+                                color: TideTheme.fgA(0.30)
                             }
                         }
 
@@ -358,7 +359,7 @@ Item {
                             width: parent.width - 28 - 8 - (model.section === "favourites" ? 18 : 0)
                             anchors.verticalCenter: parent.verticalCenter
                             text: model.appName
-                            color: index === root.highlightedIndex ? "white" : Qt.rgba(1, 1, 1, 0.80)
+                            color: index === root.highlightedIndex ? TideTheme.fg : TideTheme.fgA(0.80)
                             font.pixelSize: 13
                             font.family: root.textFontFamily
                             font.weight: index === root.highlightedIndex ? Font.SemiBold : Font.Medium

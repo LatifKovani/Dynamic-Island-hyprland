@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import QtQml as Qml
 import Quickshell.Io
 
@@ -101,21 +102,21 @@ Item {
                 {
                     name: "CPU",
                     glyph: "\uf2db",
-                    color: "#30d158",
+                    color: TideTheme.green,
                     value: root.cpu,
                     sub: "Usage"
                 },
                 {
                     name: "Memory",
                     glyph: "\uf538",
-                    color: "#0a84ff",
+                    color: TideTheme.blue,
                     value: root.memory,
                     sub: root.memoryText
                 },
                 {
                     name: "Storage",
                     glyph: "\uf0a0",
-                    color: "#ff9f0a",
+                    color: TideTheme.orange,
                     value: root.storage,
                     sub: root.storageText
                 }
@@ -181,7 +182,7 @@ Item {
                     width: 94
                     height: 14
                     text: cell.modelData.name
-                    color: Qt.rgba(1, 1, 1, 0.6)
+                    color: TideTheme.fgA(0.6)
                     font.family: root.textFontFamily
                     font.pixelSize: 11
                     font.weight: Font.DemiBold
@@ -195,7 +196,7 @@ Item {
                     width: 94
                     height: 22
                     text: cell.modelData.value >= 0 ? Math.round(cell.modelData.value * 100) + "%" : "--"
-                    color: "white"
+                    color: TideTheme.fg
                     font.family: root.textFontFamily
                     font.pixelSize: 16
                     font.weight: Font.Bold
@@ -208,7 +209,7 @@ Item {
                     width: 94
                     height: 14
                     text: cell.modelData.sub
-                    color: Qt.rgba(1, 1, 1, 0.45)
+                    color: TideTheme.fgA(0.45)
                     font.family: root.textFontFamily
                     font.pixelSize: 10
                     elide: Text.ElideRight

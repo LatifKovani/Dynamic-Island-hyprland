@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import IslandBackend
 
 Item {
@@ -34,7 +35,7 @@ Item {
                 text: "\uf023"
                 font.family: root.iconFontFamily
                 font.pixelSize: 18
-                color: Qt.rgba(1, 1, 1, 0.75)
+                color: TideTheme.fgA(0.75)
             }
 
             Column {
@@ -43,7 +44,7 @@ Item {
 
                 Text {
                     text: "Authentication Required"
-                    color: "white"
+                    color: TideTheme.fg
                     font.family: root.textFontFamily
                     font.pixelSize: 14
                     font.weight: Font.SemiBold
@@ -52,7 +53,7 @@ Item {
 
                 Text {
                     text: PolkitAgent.message !== "" ? PolkitAgent.message : "Enter your password to continue"
-                    color: Qt.rgba(1, 1, 1, 0.45)
+                    color: TideTheme.fgA(0.45)
                     font.family: root.textFontFamily
                     font.pixelSize: 11
                     font.weight: Font.Regular
@@ -65,7 +66,7 @@ Item {
         Rectangle {
             width: parent.width
             height: 1
-            color: Qt.rgba(1, 1, 1, 0.07)
+            color: TideTheme.fgA(0.07)
         }
 
         Row {
@@ -77,13 +78,13 @@ Item {
                 text: "\uf013"
                 font.family: root.iconFontFamily
                 font.pixelSize: 11
-                color: Qt.rgba(1, 1, 1, 0.3)
+                color: TideTheme.fgA(0.3)
             }
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: PolkitAgent.appName !== "" ? PolkitAgent.appName : "System"
-                color: Qt.rgba(1, 1, 1, 0.38)
+                color: TideTheme.fgA(0.38)
                 font.family: root.textFontFamily
                 font.pixelSize: 11
                 font.weight: Font.Regular
@@ -94,7 +95,7 @@ Item {
             width: parent.width
             height: 34
             radius: 10
-            color: passwordInput.activeFocus ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.06)
+            color: passwordInput.activeFocus ? TideTheme.fgA(0.10) : TideTheme.fgA(0.06)
 
             Behavior on color {
                 ColorAnimation {
@@ -148,14 +149,14 @@ Item {
                     text: "\uf084"
                     font.family: root.iconFontFamily
                     font.pixelSize: 12
-                    color: Qt.rgba(1, 1, 1, 0.3)
+                    color: TideTheme.fgA(0.3)
                 }
 
                 TextInput {
                     id: passwordInput
                     width: parent.width - 30
                     anchors.verticalCenter: parent.verticalCenter
-                    color: "white"
+                    color: TideTheme.fg
                     font.family: root.textFontFamily
                     font.pixelSize: 13
                     echoMode: TextInput.Password
@@ -168,7 +169,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         verticalAlignment: Text.AlignVCenter
                         text: "Password"
-                        color: Qt.rgba(1, 1, 1, 0.22)
+                        color: TideTheme.fgA(0.22)
                         font.family: root.textFontFamily
                         font.pixelSize: 13
                         visible: passwordInput.text === "" && !passwordInput.activeFocus
@@ -189,7 +190,7 @@ Item {
                 anchors.bottomMargin: 0
                 height: 2
                 radius: 1
-                color: "#ff3b30"
+                color: TideTheme.red
                 opacity: PolkitAgent.lastAuthFailed ? 1 : 0
                 Behavior on opacity {
                     NumberAnimation {
@@ -202,7 +203,7 @@ Item {
         Text {
             visible: PolkitAgent.lastAuthFailed
             text: "Incorrect password. Try again."
-            color: "#ff3b30"
+            color: TideTheme.red
             font.family: root.textFontFamily
             font.pixelSize: 11
             opacity: PolkitAgent.lastAuthFailed ? 1 : 0
@@ -224,7 +225,7 @@ Item {
                 radius: 10
                 color: {
                     if (PolkitAgent.authenticating)
-                        return Qt.rgba(1, 1, 1, 0.08);
+                        return TideTheme.fgA(0.08);
                     return authMouse.pressed ? Qt.rgba(0.22, 0.52, 1, 0.9) : Qt.rgba(0.22, 0.52, 1, 0.75);
                 }
                 Behavior on color {
@@ -243,7 +244,7 @@ Item {
                         text: "\uf110"
                         font.family: root.iconFontFamily
                         font.pixelSize: 11
-                        color: "white"
+                        color: TideTheme.fg
                         opacity: 0.7
 
                         RotationAnimation on rotation {
@@ -258,7 +259,7 @@ Item {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: PolkitAgent.authenticating ? "Verifying…" : "Authenticate"
-                        color: "white"
+                        color: TideTheme.fg
                         font.family: root.textFontFamily
                         font.pixelSize: 12
                         font.weight: Font.SemiBold
@@ -277,7 +278,7 @@ Item {
                 width: 80
                 height: 32
                 radius: 10
-                color: cancelMouse.pressed ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.07)
+                color: cancelMouse.pressed ? TideTheme.fgA(0.12) : TideTheme.fgA(0.07)
                 Behavior on color {
                     ColorAnimation {
                         duration: 120
@@ -287,7 +288,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     text: "Cancel"
-                    color: Qt.rgba(1, 1, 1, 0.75)
+                    color: TideTheme.fgA(0.75)
                     font.family: root.textFontFamily
                     font.pixelSize: 12
                     font.weight: Font.Medium

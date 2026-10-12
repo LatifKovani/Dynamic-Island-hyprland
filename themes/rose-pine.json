@@ -1,0 +1,45 @@
+{
+  "id": "rose-pine",
+  "name": "Ros\u00e9 Pine",
+  "variant": "dark",
+  "order": 50,
+  "colors": {
+    "bg": "#191724",
+    "island": "#0f0d18",
+    "fg": "#e0def4",
+    "fg_dim": "#6e6a86",
+    "accent": "#c4a7e7",
+    "accent2": "#f6c177",
+    "red": "#eb6f92",
+    "green": "#9ccfd8",
+    "yellow": "#f6c177",
+    "blue": "#31748f",
+    "magenta": "#c4a7e7",
+    "cyan": "#9ccfd8",
+    "orange": "#ebbcba",
+    "selection": "#403d52",
+    "cursor": "#524f67"
+  },
+  "ansi": [
+    "#26233a",
+    "#eb6f92",
+    "#31748f",
+    "#f6c177",
+    "#9ccfd8",
+    "#c4a7e7",
+    "#ebbcba",
+    "#e0def4",
+    "#6e6a86",
+    "#eb6f92",
+    "#31748f",
+    "#f6c177",
+    "#9ccfd8",
+    "#c4a7e7",
+    "#ebbcba",
+    "#e0def4"
+  ],
+  "nvim": {
+    "scheme": "rose-pine"
+  },
+  "wallpaper": ""
+}

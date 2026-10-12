@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 
 // Transport button drawn with shapes (not font glyphs) so previous / play-pause / next
 // share one centre line and one optical size, whatever font is installed.
@@ -11,7 +12,7 @@ Item {
     property string kind: "play"
     property string textFontFamily: ""
     readonly property bool down: controlArea.pressed
-    readonly property color iconColor: controlArea.pressed ? "#888888" : "#ffffff"
+    readonly property color iconColor: controlArea.pressed ? "#888888" : TideTheme.fg
 
     readonly property bool isPlayKind: kind === "play" || kind === "pause"
 
@@ -31,7 +32,7 @@ Item {
         anchors.fill: parent
         radius: width / 2
         visible: root.isPlayKind
-        color: controlArea.pressed ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
+        color: controlArea.pressed ? TideTheme.fgA(0.22) : TideTheme.fgA(0.12)
     }
 
     Canvas {

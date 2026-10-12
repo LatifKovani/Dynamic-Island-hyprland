@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import IslandBackend
 
 // Hover state of the main pill: clock on top, a 5-day strip centred on today below.
@@ -10,7 +11,7 @@ Item {
     property string textFontFamily: ""
     property bool showCondition: false
     property color accentColor: StyleTokens.success
-    property color clockColor: "white"
+    property color clockColor: TideTheme.fg
     property color weekendColor: "#ff6b6b"
     // y of the clock's centre line and gap under the strip (defaults match the old small pill)
     property int clockCenterY: 28
@@ -103,7 +104,7 @@ Item {
                     anchors.topMargin: 5
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: modelData.label
-                    color: modelData.isWeekend ? root.weekendColor : (modelData.isToday ? Qt.rgba(1, 1, 1, 0.85) : Qt.rgba(1, 1, 1, 0.5))
+                    color: modelData.isWeekend ? root.weekendColor : (modelData.isToday ? TideTheme.fgA(0.85) : TideTheme.fgA(0.5))
                     font.pixelSize: 10
                     font.family: root.textFontFamily
                     font.weight: Font.Medium
@@ -115,7 +116,7 @@ Item {
                     anchors.bottomMargin: 5
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: modelData.dayNum
-                    color: modelData.isToday ? root.accentColor : (modelData.isWeekend ? root.weekendColor : Qt.rgba(1, 1, 1, 0.85))
+                    color: modelData.isToday ? root.accentColor : (modelData.isWeekend ? root.weekendColor : TideTheme.fgA(0.85))
                     font.pixelSize: modelData.isToday ? 17 : 14
                     font.family: root.textFontFamily
                     font.weight: modelData.isToday ? Font.Bold : Font.Medium

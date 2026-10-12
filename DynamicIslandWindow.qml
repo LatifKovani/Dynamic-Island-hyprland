@@ -10,6 +10,7 @@ import "qml/controlcenter"
 import "qml/connectivity"
 import "qml/island"
 import "qml/settings"
+import "qml/theme"
 import "qml/workspace"
 
 PanelWindow {
@@ -116,7 +117,7 @@ PanelWindow {
     implicitHeight: root.overviewVisible ? Math.max(Math.ceil(4 + root.connectivityDetailHeight + 12), Math.ceil(4 + root.overviewCapsuleHeight + 8), Math.ceil(root.controlCenterWindowHeight)) : Math.max(Math.ceil(4 + root.connectivityDetailHeight + 12), Math.ceil(root.controlCenterWindowHeight))
     exclusiveZone: 45
     aboveWindows: true
-    focusable: islandContainer.appLauncherLayerVisible || islandContainer.polkitAuthLayerVisible || islandContainer.wallpaperPickerLayerVisible || islandContainer.clipboardHistoryLayerVisible || islandContainer.monthCalendarLayerVisible || islandContainer.weatherLayerVisible || islandContainer.todoLayerVisible || islandContainer.timerLayerVisible || (islandContainer.fileShelfLayerVisible && islandContainer.fileShelfOpenedManually) || (root.monitorFocused && (root.overviewVisible || root.connectivityPromptActive || islandContainer.powerMenuLayerVisible || islandContainer.todoLayerVisible || islandContainer.timerLayerVisible || (islandContainer.expandedLayerVisible && !islandContainer.expandedByPlayerAutoOpen)))
+    focusable: islandContainer.appLauncherLayerVisible || islandContainer.polkitAuthLayerVisible || islandContainer.wallpaperPickerLayerVisible || islandContainer.clipboardHistoryLayerVisible || islandContainer.monthCalendarLayerVisible || islandContainer.weatherLayerVisible || (islandContainer.fileShelfLayerVisible && islandContainer.fileShelfOpenedManually) || (root.monitorFocused && (root.overviewVisible || root.connectivityPromptActive || islandContainer.powerMenuLayerVisible || (islandContainer.expandedLayerVisible && !islandContainer.expandedByPlayerAutoOpen)))
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: {
         if (islandContainer.wallpaperPickerLayerVisible || islandContainer.clipboardHistoryLayerVisible || islandContainer.monthCalendarLayerVisible || islandContainer.weatherLayerVisible || (islandContainer.fileShelfLayerVisible && islandContainer.fileShelfOpenedManually))
@@ -125,7 +126,7 @@ PanelWindow {
             return WlrKeyboardFocus.None;
         if (islandContainer.appLauncherLayerVisible || islandContainer.powerMenuLayerVisible || islandContainer.polkitAuthLayerVisible)
             return WlrKeyboardFocus.Exclusive;
-        if (root.overviewVisible || root.connectivityPromptActive || islandContainer.todoLayerVisible || islandContainer.timerLayerVisible || (islandContainer.expandedLayerVisible && !islandContainer.expandedByPlayerAutoOpen))
+        if (root.overviewVisible || root.connectivityPromptActive || (islandContainer.expandedLayerVisible && !islandContainer.expandedByPlayerAutoOpen))
             return WlrKeyboardFocus.OnDemand;
         return WlrKeyboardFocus.None;
     }
@@ -399,7 +400,7 @@ PanelWindow {
     FocusScope {
         id: islandContainer
         anchors.fill: parent
-        focus: root.monitorFocused && (root.overviewVisible || root.connectivityPromptActive || islandContainer.appLauncherLayerVisible || islandContainer.powerMenuLayerVisible || islandContainer.todoLayerVisible || islandContainer.timerLayerVisible)
+        focus: root.monitorFocused && (root.overviewVisible || root.connectivityPromptActive || islandContainer.appLauncherLayerVisible || islandContainer.powerMenuLayerVisible)
 
         property real lockUnlockCapsuleWidth: 170
         property bool lockUnlockResetting: false
@@ -470,7 +471,7 @@ PanelWindow {
         readonly property int bluetoothExpandedAutoHideInterval: 2500
         readonly property int swipeAnimationDuration: 220
 
-        readonly property bool blocksTransientSplit: islandState === "expanded" || islandState === "todo" || islandState === "timer" || islandState === "bluetooth_expanded" || islandState === "control_center" || islandState === "notification" || islandState === "power_menu" || islandState === "app_launcher" || islandState === "wallpaper_picker" || islandState === "clipboard_history" || islandState === "file_shelf" || islandState === "month_calendar" || islandState === "weather" || islandState === "lock_unlock" || islandState === "polkit_auth"
+        readonly property bool blocksTransientSplit: islandState === "expanded" || islandState === "todo" || islandState === "timer" || islandState === "bluetooth_expanded" || islandState === "control_center" || islandState === "notification" || islandState === "power_menu" || islandState === "app_launcher" || islandState === "wallpaper_picker" || islandState === "theme_picker" || islandState === "clipboard_history" || islandState === "file_shelf" || islandState === "month_calendar" || islandState === "weather" || islandState === "lock_unlock" || islandState === "polkit_auth"
 
         readonly property bool splitShowsProgress: islandState === "split" && osdProgress >= 0
         readonly property bool splitShowsText: islandState === "split" && osdProgress < 0 && osdCustomText !== ""
@@ -524,6 +525,7 @@ PanelWindow {
         readonly property string timeTotal: mediaController.timeTotal
         readonly property bool screenRecordingActive: root.screenRecordingActive
         readonly property bool wallpaperPickerLayerVisible: !root.overviewVisible && islandState === "wallpaper_picker"
+        readonly property bool themePickerLayerVisible: !root.overviewVisible && islandState === "theme_picker"
         readonly property bool clipboardHistoryLayerVisible: !root.overviewVisible && islandState === "clipboard_history"
         readonly property bool fileShelfLayerVisible: !root.overviewVisible && islandState === "file_shelf"
         readonly property bool polkitAuthLayerVisible: !root.overviewVisible && islandState === "polkit_auth"
@@ -1403,6 +1405,15 @@ PanelWindow {
             stopAutoHideTimer();
         }
 
+        function showThemePicker() {
+            cancelSideSwipeSettle();
+            abortSideTransientMode();
+            clearTransientCapsule();
+            islandState = "theme_picker";
+            mainCapsule.displayedWidth = mainCapsule.baseTargetWidth;
+            stopAutoHideTimer();
+        }
+
         function dragCarriesFiles(dragEvent) {
             if (!dragEvent)
                 return false;
@@ -1774,7 +1785,7 @@ PanelWindow {
                 radius: width / 2
                 color: StyleTokens.black
                 border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.14)
+                border.color: TideTheme.fgA(0.14)
 
                 Text {
                     anchors.centerIn: parent
@@ -1794,7 +1805,7 @@ PanelWindow {
                     width: Math.max(17, shelfCountText.implicitWidth + 8)
                     height: 17
                     radius: height / 2
-                    color: StyleTokens.accent
+                    color: TideTheme.accent
                     border.width: 2
                     border.color: StyleTokens.black
 
@@ -1959,6 +1970,7 @@ PanelWindow {
                 case "app_launcher":
                     return UiSettings.launcherWidth;
                 case "wallpaper_picker":
+                case "theme_picker":
                 case "file_shelf":
                     return 1100;
                 case "clipboard_history":
@@ -2000,6 +2012,7 @@ PanelWindow {
                 case "app_launcher":
                     return 390;
                 case "wallpaper_picker":
+                case "theme_picker":
                 case "file_shelf":
                     return 260;
                 case "clipboard_history":
@@ -2039,6 +2052,7 @@ PanelWindow {
                 case "app_launcher":
                     return UiSettings.panelRadius;
                 case "wallpaper_picker":
+                case "theme_picker":
                 case "file_shelf":
                     return UiSettings.panelRadius;
                 case "clipboard_history":
@@ -2671,6 +2685,24 @@ PanelWindow {
             }
 
             Loader {
+                id: themePickerLoader
+                anchors.fill: parent
+                property bool keepAlive: false
+                active: islandContainer.themePickerLayerVisible || keepAlive
+                onLoaded: keepAlive = true
+                asynchronous: false
+                visible: islandContainer.themePickerLayerVisible
+                sourceComponent: Component {
+                    ThemePickerLayer {
+                        iconFontFamily: root.iconFontFamily
+                        textFontFamily: root.textFontFamily
+                        showCondition: islandContainer.themePickerLayerVisible
+                        onCloseRequested: islandContainer.smartRestoreState()
+                    }
+                }
+            }
+
+            Loader {
                 id: monthCalendarLoader
                 anchors.fill: parent
                 active: islandContainer.monthCalendarLayerVisible
@@ -2761,7 +2793,7 @@ PanelWindow {
                 radius: mainCapsule.radius
                 color: "transparent"
                 border.width: islandFileDropArea.containsDrag ? 2 : 0
-                border.color: StyleTokens.accent
+                border.color: TideTheme.accent
                 visible: islandFileDropArea.containsDrag
             }
 

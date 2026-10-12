@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import QtQml as Qml
 import Quickshell.Io
 import Quickshell.Widgets
@@ -160,7 +161,7 @@ Item {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Wallpapers"
-                color: "white"
+                color: TideTheme.fg
                 font.pixelSize: 14
                 font.family: root.textFontFamily
                 font.weight: Font.DemiBold
@@ -173,7 +174,7 @@ Item {
                 width: pillLabel.implicitWidth + 20
                 height: 24
                 radius: 50
-                color: pillMouse.pressed ? Qt.rgba(1, 1, 1, 0.16) : pillMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.06)
+                color: pillMouse.pressed ? TideTheme.fgA(0.16) : pillMouse.containsMouse ? TideTheme.fgA(0.10) : TideTheme.fgA(0.06)
                 Behavior on color {
                     ColorAnimation {
                         duration: 100
@@ -184,7 +185,7 @@ Item {
                     id: pillLabel
                     anchors.centerIn: parent
                     text: root.transitionTypes[root.selectedTransitionIndex]
-                    color: pillMouse.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.50)
+                    color: pillMouse.containsMouse ? TideTheme.fg : TideTheme.fgA(0.50)
                     font.pixelSize: 11
                     font.family: root.textFontFamily
                     font.weight: Font.Medium
@@ -220,14 +221,14 @@ Item {
                     text: !root.wallpapersLoaded ? "Scanning…" : "\uf03e"
                     font.pixelSize: !root.wallpapersLoaded ? 12 : 26
                     font.family: !root.wallpapersLoaded ? root.textFontFamily : root.iconFontFamily
-                    color: Qt.rgba(1, 1, 1, 0.22)
+                    color: TideTheme.fgA(0.22)
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: root.wallpapersLoaded && allWallpapers.count === 0
                     text: "No wallpapers found\nin ~/Pictures/Wallpapers"
                     horizontalAlignment: Text.AlignHCenter
-                    color: Qt.rgba(1, 1, 1, 0.22)
+                    color: TideTheme.fgA(0.22)
                     font.pixelSize: 11
                     font.family: root.textFontFamily
                     lineHeight: 1.5
@@ -335,7 +336,7 @@ Item {
                             radius: 14
                             color: "transparent"
                             border.width: (model.filePath === root.activeWallpaper) ? 2.5 : 0
-                            border.color: "#60a5fa"
+                            border.color: TideTheme.accent
                             Behavior on border.width {
                                 NumberAnimation {
                                     duration: 150
@@ -350,7 +351,7 @@ Item {
                                 width: 20
                                 height: 20
                                 radius: 10
-                                color: "#60a5fa"
+                                color: TideTheme.accent
                                 visible: model.filePath === root.activeWallpaper
 
                                 Text {
@@ -358,7 +359,7 @@ Item {
                                     text: "\uf00c"
                                     font.family: root.iconFontFamily
                                     font.pixelSize: 10
-                                    color: "white"
+                                    color: TideTheme.fg
                                 }
                             }
                         }
@@ -385,7 +386,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: root.cardW - 4
                             text: model.fileName
-                            color: del.isCurrent ? "white" : Qt.rgba(1, 1, 1, 0.50)
+                            color: del.isCurrent ? TideTheme.fg : TideTheme.fgA(0.50)
                             font.pixelSize: del.isCurrent ? 11 : 10
                             font.family: root.textFontFamily
                             font.weight: del.isCurrent ? Font.Medium : Font.Normal

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../theme"
 import QtQml as Qml
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -458,7 +459,7 @@ FocusScope {
 
                             ShapePath {
                                 fillColor: StyleTokens.transparent
-                                strokeColor: wipeMouse.containsMouse ? "#ff453a" : StyleTokens.textDim
+                                strokeColor: wipeMouse.containsMouse ? TideTheme.red : StyleTokens.textDim
                                 strokeWidth: 1.8
                                 capStyle: ShapePath.RoundCap
                                 joinStyle: ShapePath.RoundJoin
@@ -487,7 +488,7 @@ FocusScope {
 
                                 ShapePath {
                                     fillColor: StyleTokens.transparent
-                                    strokeColor: wipeMouse.containsMouse ? "#ff453a" : StyleTokens.textDim
+                                    strokeColor: wipeMouse.containsMouse ? TideTheme.red : StyleTokens.textDim
                                     strokeWidth: 1.8
                                     capStyle: ShapePath.RoundCap
                                     joinStyle: ShapePath.RoundJoin
@@ -522,7 +523,7 @@ FocusScope {
             height: 34
             radius: 10
             color: Qt.rgba(1, 1, 1, searchInput.activeFocus ? 0.09 : 0.06)
-            border.color: Qt.rgba(1, 1, 1, 0.16)
+            border.color: TideTheme.fgA(0.16)
             border.width: searchInput.activeFocus ? 1 : 0
             visible: !root.imgFullPreview
 
@@ -564,12 +565,12 @@ FocusScope {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     verticalAlignment: TextInput.AlignVCenter
-                    color: "#ffffff"
+                    color: TideTheme.fg
                     font.family: root.textFontFamily
                     font.pixelSize: 12
                     clip: true
                     selectByMouse: true
-                    selectedTextColor: "#ffffff"
+                    selectedTextColor: TideTheme.fg
                     selectionColor: "#58616f"
 
                     onTextChanged: {
@@ -578,7 +579,7 @@ FocusScope {
 
                     Text {
                         text: "Search clipboard history…"
-                        color: Qt.rgba(1, 1, 1, 0.28)
+                        color: TideTheme.fgA(0.28)
                         font: searchInput.font
                         visible: searchInput.text.length === 0
                         anchors.verticalCenter: parent.verticalCenter
@@ -621,7 +622,7 @@ FocusScope {
                     Layout.preferredWidth: 20
                     Layout.preferredHeight: 20
                     radius: 10
-                    color: clearQueryMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+                    color: clearQueryMouse.containsMouse ? TideTheme.fgA(0.12) : "transparent"
                     visible: searchInput.text.length > 0
 
                     Shape {
@@ -632,7 +633,7 @@ FocusScope {
 
                         ShapePath {
                             fillColor: StyleTokens.transparent
-                            strokeColor: clearQueryMouse.containsMouse ? "#ffffff" : "#8f929d"
+                            strokeColor: clearQueryMouse.containsMouse ? TideTheme.fg : "#8f929d"
                             strokeWidth: 1.3
                             capStyle: ShapePath.RoundCap
                             joinStyle: ShapePath.RoundJoin
@@ -720,7 +721,7 @@ FocusScope {
                         width: parent.width
                         height: parent.height - 34
                         radius: 14
-                        color: Qt.rgba(1, 1, 1, 0.05)
+                        color: TideTheme.fgA(0.05)
                         border.width: 0
                         clip: true
 
@@ -771,7 +772,7 @@ FocusScope {
                                 text: previewArea.currentEntry
                                     ? root.formatImageLabel(previewArea.currentEntry.label)
                                     : "Image"
-                                color: "#ffffff"
+                                color: TideTheme.fg
                                 font.family: root.textFontFamily
                                 font.pixelSize: 11
                                 font.weight: Font.Medium
@@ -782,7 +783,7 @@ FocusScope {
                         Rectangle {
                             anchors.fill: parent
                             radius: 14
-                            color: "#ff3b30"
+                            color: TideTheme.red
                             opacity: (previewArea.currentEntry && String(previewArea.currentEntry.id) === root.deletingId) ? 0.65 : 0
                             Behavior on opacity { NumberAnimation { duration: 120 } }
                         }
@@ -791,7 +792,7 @@ FocusScope {
                         Text {
                             anchors.centerIn: parent
                             text: "Deleted"
-                            color: "#ffffff"
+                            color: TideTheme.fg
                             font.family: root.textFontFamily
                             font.pixelSize: 14
                             font.weight: Font.Bold
@@ -826,8 +827,8 @@ FocusScope {
                             Layout.preferredHeight: 24
                             radius: 12
                             color: copyBtnMouse.containsMouse
-                                ? Qt.rgba(1, 1, 1, 0.18)
-                                : Qt.rgba(1, 1, 1, 0.10)
+                                ? TideTheme.fgA(0.18)
+                                : TideTheme.fgA(0.10)
                             border.width: 0
 
                             Text {
@@ -901,17 +902,17 @@ FocusScope {
                         if (isDeleting)
                             return Qt.rgba(1, 0.25, 0.22, 0.16);
                         if (isSelected)
-                            return Qt.rgba(1, 1, 1, 0.11);
+                            return TideTheme.fgA(0.11);
                         if (rowMouse.containsMouse)
-                            return Qt.rgba(1, 1, 1, 0.08);
-                        return Qt.rgba(1, 1, 1, 0.05);
+                            return TideTheme.fgA(0.08);
+                        return TideTheme.fgA(0.05);
                     }
 
                     border.color: {
                         if (isDeleting)
                             return Qt.rgba(1, 0.25, 0.22, 0.45);
                         if (isSelected)
-                            return Qt.rgba(1, 1, 1, 0.16);
+                            return TideTheme.fgA(0.16);
                         return "transparent";
                     }
                     border.width: isSelected || isDeleting ? 1 : 0
@@ -956,7 +957,7 @@ FocusScope {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: 8
-                                color: Qt.rgba(1, 1, 1, 0.05)
+                                color: TideTheme.fgA(0.05)
                                 border.width: 0
                                 clip: true
                                 visible: rowDelegate.model.imagePath !== ""
@@ -976,7 +977,7 @@ FocusScope {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: 8
-                                color: Qt.rgba(1, 1, 1, 0.05)
+                                color: TideTheme.fgA(0.05)
                                 border.width: 0
                                 visible: rowDelegate.clipType === "color"
 
@@ -987,7 +988,7 @@ FocusScope {
                                     radius: 8
                                     color: rowDelegate.clipType === "color" ? String(rowDelegate.model.label).trim() : "transparent"
                                     border.width: 1
-                                    border.color: Qt.rgba(1, 1, 1, 0.25)
+                                    border.color: TideTheme.fgA(0.25)
                                 }
                             }
 
@@ -995,7 +996,7 @@ FocusScope {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: 8
-                                color: Qt.rgba(1, 1, 1, 0.05)
+                                color: TideTheme.fgA(0.05)
                                 border.width: 0
                                 visible: rowDelegate.clipType === "link"
 
@@ -1023,7 +1024,7 @@ FocusScope {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: 8
-                                color: Qt.rgba(1, 1, 1, 0.05)
+                                color: TideTheme.fgA(0.05)
                                 border.width: 0
                                 visible: rowDelegate.clipType === "code"
 
@@ -1051,7 +1052,7 @@ FocusScope {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: 8
-                                color: Qt.rgba(1, 1, 1, 0.05)
+                                color: TideTheme.fgA(0.05)
                                 border.width: 0
                                 visible: rowDelegate.clipType === "text"
 
@@ -1087,7 +1088,7 @@ FocusScope {
                                 text: rowDelegate.model.imagePath !== ""
                                     ? root.formatImageLabel(rowDelegate.model.label)
                                     : rowDelegate.model.label
-                                color: rowDelegate.isSelected ? "#ffffff" : "#eaecf2"
+                                color: rowDelegate.isSelected ? TideTheme.fg : "#eaecf2"
                                 font.family: root.textFontFamily
                                 font.pixelSize: 12
                                 font.weight: rowDelegate.isSelected ? Font.Medium : Font.Normal
@@ -1173,7 +1174,7 @@ FocusScope {
 
                                     ShapePath {
                                         fillColor: StyleTokens.transparent
-                                        strokeColor: deleteActionMouse.containsMouse ? "#ff453a" : StyleTokens.textDim
+                                        strokeColor: deleteActionMouse.containsMouse ? TideTheme.red : StyleTokens.textDim
                                         strokeWidth: 1.4
                                         capStyle: ShapePath.RoundCap
                                         joinStyle: ShapePath.RoundJoin

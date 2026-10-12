@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import IslandBackend
 
 Item {
@@ -133,7 +134,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: -14 * lyricChangeProgress
         text: previousLyricText
-        color: "white"
+        color: TideTheme.fg
         opacity: clampedProgress * (1 - lyricChangeProgress)
         font.pixelSize: textPixelSize
         font.family: textFontFamily
@@ -151,7 +152,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: previousLyricText !== "" ? 12 * (1 - lyricChangeProgress) : 0
         text: activeLyricText
-        color: "white"
+        color: TideTheme.fg
         opacity: clampedProgress * (previousLyricText !== "" ? lyricChangeProgress : 1)
         font.pixelSize: textPixelSize
         font.family: textFontFamily
@@ -168,7 +169,7 @@ Item {
         width: textWidth
         anchors.verticalCenter: parent.verticalCenter
         text: timeText
-        color: "white"
+        color: TideTheme.fg
         opacity: 1 - clampedProgress
         font.pixelSize: textPixelSize + 1
         font.family: timeFontFamily

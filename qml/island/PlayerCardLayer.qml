@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import Quickshell.Widgets
 import Quickshell.Services.Mpris
 
@@ -128,7 +129,7 @@ Item {
             text: "\uf001"
             font.family: root.iconFontFamily
             font.pixelSize: 28
-            color: "white"
+            color: TideTheme.fg
             opacity: 0.5
         }
     }
@@ -145,7 +146,7 @@ Item {
         Text {
             width: parent.width
             text: root.currentTrack
-            color: "white"
+            color: TideTheme.fg
             font.pixelSize: 19
             font.family: root.textFontFamily
             font.weight: Font.DemiBold
@@ -155,7 +156,7 @@ Item {
         Text {
             width: parent.width
             text: root.currentArtist
-            color: Qt.rgba(1, 1, 1, 0.6)
+            color: TideTheme.fgA(0.6)
             font.pixelSize: 14
             font.family: root.textFontFamily
             elide: Text.ElideRight
@@ -164,7 +165,7 @@ Item {
             width: parent.width
             visible: text !== ""
             text: root.albumText
-            color: Qt.rgba(1, 1, 1, 0.4)
+            color: TideTheme.fgA(0.4)
             font.pixelSize: 11
             font.family: root.textFontFamily
             elide: Text.ElideRight
@@ -173,7 +174,7 @@ Item {
             width: parent.width
             visible: text !== ""
             text: root.sourceText
-            color: Qt.rgba(1, 1, 1, 0.3)
+            color: TideTheme.fgA(0.3)
             font.pixelSize: 11
             font.family: root.textFontFamily
             elide: Text.ElideRight
@@ -208,7 +209,7 @@ Item {
                     width: 3
                     height: 3 + 9 * level
                     radius: width / 2
-                    color: root.isPlaying ? Qt.rgba(1, 1, 1, 0.85) : Qt.rgba(1, 1, 1, 0.32)
+                    color: root.isPlaying ? TideTheme.fgA(0.85) : TideTheme.fgA(0.32)
                     anchors.verticalCenter: parent.verticalCenter
 
                     Behavior on height {
@@ -229,13 +230,13 @@ Item {
             anchors.topMargin: 15
             height: 4
             radius: 2
-            color: Qt.rgba(1, 1, 1, 0.18)
+            color: TideTheme.fgA(0.18)
 
             Rectangle {
                 width: parent.width * Math.max(0, Math.min(1, progressItem.shownProgress))
                 height: parent.height
                 radius: 2
-                color: "white"
+                color: TideTheme.fg
             }
         }
 
@@ -243,7 +244,7 @@ Item {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             text: seekArea.pressed ? root.formatSeconds(root.dragProgress * root.trackLength) : root.timePlayed
-            color: Qt.rgba(1, 1, 1, 0.5)
+            color: TideTheme.fgA(0.5)
             font.pixelSize: 11
             font.family: root.textFontFamily
         }
@@ -251,7 +252,7 @@ Item {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             text: root.timeTotal
-            color: Qt.rgba(1, 1, 1, 0.5)
+            color: TideTheme.fgA(0.5)
             font.pixelSize: 11
             font.family: root.textFontFamily
         }

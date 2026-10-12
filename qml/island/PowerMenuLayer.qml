@@ -1,4 +1,5 @@
 import QtQuick
+import "../theme"
 import QtQml as Qml
 import Quickshell.Io
 
@@ -138,7 +139,7 @@ Item {
             id: uptimeLabel
             anchors.horizontalCenter: parent.horizontalCenter
             text: "Uptime: ..."
-            color: Qt.rgba(1, 1, 1, 0.45)
+            color: TideTheme.fgA(0.45)
             font.pixelSize: 11
             font.family: root.textFontFamily
         }
@@ -189,7 +190,7 @@ Item {
                             height: 44
                             radius: 22
                             anchors.horizontalCenter: parent.horizontalCenter
-                            color: (index === root.highlightedIndex) ? Qt.rgba(1, 1, 1, 0.22) : buttonMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.06)
+                            color: (index === root.highlightedIndex) ? TideTheme.fgA(0.22) : buttonMouse.containsMouse ? TideTheme.fgA(0.12) : TideTheme.fgA(0.06)
 
                             Behavior on color {
                                 ColorAnimation {
@@ -200,7 +201,7 @@ Item {
                             Text {
                                 anchors.centerIn: parent
                                 text: modelData.icon
-                                color: "white"
+                                color: TideTheme.fg
                                 font.pixelSize: 18
                                 font.family: root.iconFontFamily
                             }
@@ -221,7 +222,7 @@ Item {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: modelData.label
-                            color: (index === root.highlightedIndex) ? "white" : Qt.rgba(1, 1, 1, 0.75)
+                            color: (index === root.highlightedIndex) ? TideTheme.fg : TideTheme.fgA(0.75)
                             font.pixelSize: 11
                             font.family: root.textFontFamily
                             font.weight: Font.Medium
