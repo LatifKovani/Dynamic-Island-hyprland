@@ -2947,8 +2947,8 @@ PanelWindow {
                 sourceComponent: Component {
                     ControlCenterLayer {
                         focusEnabled: Notifs.dndEnabled
-                        layoutOrder: UiSettings.ccOrder
-                        layoutHidden: UiSettings.ccHidden
+                        layoutItems: UiSettings.ccLayout
+                        layoutCols: UiSettings.ccCols
                         layoutShowHeader: UiSettings.ccShowHeader
                         notificationHistory: Notifs.list
                         iconFontFamily: root.iconFontFamily

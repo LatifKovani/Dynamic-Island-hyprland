@@ -7,6 +7,7 @@ import Quickshell.Io
 import IslandBackend
 import "../connectivity"
 import "../island"
+import "CcLayout.js" as CcLayout
 
 Item {
     id: controlCenter
@@ -84,9 +85,10 @@ Item {
     property int nightLightTemperature: 4500
     property bool focusEnabled: false
     property bool focusBusy: false
-    property var layoutOrder: ["connectivity", "sound", "display", "notifications"]
     property var notificationHistory: []
-    property var layoutHidden: []
+    // grid layout from the settings page: [{id, x, y, w, h}] in cells (see CcLayout.js)
+    property var layoutItems: []
+    property int layoutCols: 7
     property bool layoutShowHeader: true
     property string wifiLocalInfoMessage: ""
     property string wifiLocalError: ""
@@ -425,68 +427,52 @@ Item {
     }
 
     // ---- layout (driven by the Control Center page in settings) ----
-    readonly property var knownSections: ["connectivity", "sound", "display", "notifications"]
-    readonly property real sectionGap: 8
-    readonly property real tilesBlockHeight: 104
+    // Every control sits on a grid of gridCols columns; CcLayout turns a cell into a rectangle.
     readonly property real headerHeight: 28
     readonly property real layoutPadding: 24
-
-    // Visible sections in display order. Unknown ids are ignored; sections missing
-    // from the saved order are appended, so a hand-edited file can't lose one.
-    readonly property var layoutSections: {
-        const out = [];
-        const order = layoutOrder ? layoutOrder.slice() : [];
-        for (let i = 0; i < knownSections.length; i++)
-            if (order.indexOf(knownSections[i]) === -1)
-                order.push(knownSections[i]);
-        for (let j = 0; j < order.length; j++) {
-            const id = order[j];
-            if (knownSections.indexOf(id) === -1 || out.indexOf(id) !== -1)
-                continue;
-            if (layoutHidden && layoutHidden.indexOf(id) !== -1)
-                continue;
-            out.push(id);
-        }
-        return out;
-    }
+    readonly property int gridCols: CcLayout.clampCols(layoutCols)
+    // repaired copy of the saved layout: unknown ids dropped, sizes clamped, overlaps resolved
+    readonly property var gridItems: CcLayout.sanitize(layoutItems, gridCols)
     // never leave the panel completely empty
-    readonly property bool headerShown: layoutShowHeader || layoutSections.length === 0
+    readonly property bool headerShown: layoutShowHeader || gridItems.length === 0
+    readonly property real gridWidth: mainView.width
+    readonly property real gridTop: headerShown ? headerHeight + CcLayout.GAP : 0
+    readonly property real contentHeight: gridItems.length === 0 ? headerHeight : gridTop + CcLayout.gridHeight(gridItems)
 
-    function sectionShown(id) {
-        return layoutSections.indexOf(id) !== -1;
+    // pixel rectangle {x, y, w, h} of a control inside mainView, or null when it was removed
+    function ctrl(id) {
+        const item = CcLayout.byId(gridItems, id);
+        if (!item)
+            return null;
+        const r = CcLayout.rect(item, gridCols, gridWidth);
+        return {
+            x: r.x,
+            y: gridTop + r.y,
+            w: r.w,
+            h: r.h
+        };
     }
-    function sectionHeight(id, drawerProgress) {
-        switch (id) {
-        case "connectivity":
-            return tilesBlockHeight;
-        case "display":
-        case "sound":
-            return 52;
-        case "notifications":
-            return 164;
-        }
-        return 0;
+    function ctrlShown(id) {
+        return CcLayout.byId(gridItems, id) !== null;
     }
-    function sectionY(id) {
-        let y = headerShown ? headerHeight + sectionGap : 0;
-        for (let i = 0; i < layoutSections.length; i++) {
-            if (layoutSections[i] === id)
-                return y;
-            y += sectionHeight(layoutSections[i], batteryDrawerProgress) + sectionGap;
-        }
-        return y;
+    function ctrlX(id) {
+        const r = ctrl(id);
+        return r ? r.x : 0;
     }
-    function contentHeightAt(drawerProgress) {
-        let h = headerShown ? headerHeight : 0;
-        for (let i = 0; i < layoutSections.length; i++) {
-            if (h > 0)
-                h += sectionGap;
-            h += sectionHeight(layoutSections[i], drawerProgress);
-        }
-        return h;
+    function ctrlY(id) {
+        const r = ctrl(id);
+        return r ? r.y : 0;
     }
-    readonly property real layoutHeight: layoutPadding + (subPageOpen ? subPageContentHeight : contentHeightAt(batteryDrawerProgress))
-    readonly property real layoutMaxHeight: layoutPadding + Math.max(contentHeightAt(1), subPageContentHeight)
+    function ctrlW(id) {
+        const r = ctrl(id);
+        return r ? r.w : 0;
+    }
+    function ctrlH(id) {
+        const r = ctrl(id);
+        return r ? r.h : 0;
+    }
+    readonly property real layoutHeight: layoutPadding + (subPageOpen ? subPageContentHeight : contentHeight)
+    readonly property real layoutMaxHeight: layoutPadding + Math.max(contentHeight, subPageContentHeight)
 
     function clearWifiPrompt() {
         wifiPendingPasswordSsid = "";
@@ -1327,107 +1313,111 @@ Item {
                 }
             }
 
-            Item {
-                id: tilesBlock
-                visible: controlCenter.sectionShown("connectivity")
-                y: controlCenter.sectionY("connectivity")
-                width: parent.width
-                height: controlCenter.tilesBlockHeight
+            ControlTile {
+                visible: controlCenter.ctrlShown("wifi")
+                x: controlCenter.ctrlX("wifi")
+                y: controlCenter.ctrlY("wifi")
+                width: controlCenter.ctrlW("wifi")
+                height: controlCenter.ctrlH("wifi")
+                title: "Wi-Fi"
+                subtitle: controlCenter.wifiStatusText
+                iconText: controlCenter.wifiGlyph
+                iconFontFamily: controlCenter.iconFontFamily
+                textFontFamily: controlCenter.textFontFamily
+                active: controlCenter.wifiEnabled
+                badgeToggles: controlCenter.wifiSupported && controlCenter.wifiAvailable && !controlCenter.wifiBusy
+                onBadgeClicked: controlCenter.toggleWifiEnabled()
+                onClicked: controlCenter.toggleConnectivityOverlay("wifi")
+            }
 
-                readonly property real rowGap: 8
-                readonly property real sideWidth: 48
-                readonly property real tileWidth: (width - sideWidth - 2 * rowGap) / 2
+            ControlTile {
+                visible: controlCenter.ctrlShown("bluetooth")
+                x: controlCenter.ctrlX("bluetooth")
+                y: controlCenter.ctrlY("bluetooth")
+                width: controlCenter.ctrlW("bluetooth")
+                height: controlCenter.ctrlH("bluetooth")
+                title: "Bluetooth"
+                subtitle: controlCenter.bluetoothStatusText
+                iconText: controlCenter.bluetoothGlyph
+                iconFontFamily: controlCenter.iconFontFamily
+                textFontFamily: controlCenter.textFontFamily
+                active: controlCenter.bluetoothEnabled
+                badgeToggles: controlCenter.bluetoothAvailable && !controlCenter.bluetoothBusy
+                onBadgeClicked: controlCenter.toggleBluetoothEnabled()
+                onClicked: controlCenter.toggleConnectivityOverlay("bluetooth")
+            }
 
-                ControlTile {
-                    x: 0
-                    y: 0
-                    width: tilesBlock.tileWidth
-                    title: "Wi-Fi"
-                    subtitle: controlCenter.wifiStatusText
-                    iconText: controlCenter.wifiGlyph
-                    iconFontFamily: controlCenter.iconFontFamily
-                    textFontFamily: controlCenter.textFontFamily
-                    active: controlCenter.wifiEnabled
-                    badgeToggles: controlCenter.wifiSupported && controlCenter.wifiAvailable && !controlCenter.wifiBusy
-                    onBadgeClicked: controlCenter.toggleWifiEnabled()
-                    onClicked: controlCenter.toggleConnectivityOverlay("wifi")
-                }
-
-                ControlTile {
-                    x: 0
-                    y: 48 + tilesBlock.rowGap
-                    width: tilesBlock.tileWidth
-                    title: "Bluetooth"
-                    subtitle: controlCenter.bluetoothStatusText
-                    iconText: controlCenter.bluetoothGlyph
-                    iconFontFamily: controlCenter.iconFontFamily
-                    textFontFamily: controlCenter.textFontFamily
-                    active: controlCenter.bluetoothEnabled
-                    badgeToggles: controlCenter.bluetoothAvailable && !controlCenter.bluetoothBusy
-                    onBadgeClicked: controlCenter.toggleBluetoothEnabled()
-                    onClicked: controlCenter.toggleConnectivityOverlay("bluetooth")
-                }
-
-                ControlTile {
-                    x: tilesBlock.tileWidth + tilesBlock.rowGap
-                    y: 0
-                    width: tilesBlock.tileWidth
-                    title: "Focus"
-                    subtitle: controlCenter.focusEnabled ? "Paused" : "Off"
-                    iconText: controlCenter.focusGlyph
-                    iconFontFamily: controlCenter.iconFontFamily
-                    textFontFamily: controlCenter.textFontFamily
-                    active: controlCenter.focusEnabled
-                    busy: controlCenter.focusBusy
-                    onClicked: {
-                        if (!controlCenter.focusBusy)
-                            controlCenter.toggleFocus();
-                    }
-                }
-
-                // battery: click cycles the TLP mode (Power Saver -> Balanced -> Performance)
-                ControlTile {
-                    x: tilesBlock.tileWidth + tilesBlock.rowGap
-                    y: 48 + tilesBlock.rowGap
-                    width: tilesBlock.tileWidth
-                    title: "Battery"
-                    subtitle: controlCenter.batteryTileSubtitle
-                    subtitleIsError: controlCenter.batteryModeError.length > 0
-                    iconText: controlCenter.batteryModeGlyphs[controlCenter.batteryModeIndex]
-                    iconFontFamily: controlCenter.iconFontFamily
-                    textFontFamily: controlCenter.textFontFamily
-                    active: controlCenter.batteryTlpAvailable && controlCenter.batteryModeIndex !== 1
-                    busy: controlCenter.batteryModeBusy
-                    onClicked: controlCenter.cycleBatteryMode()
-                }
-
-                ControlCircleButton {
-                    x: parent.width - width
-                    y: 0
-                    iconText: controlCenter.lockGlyph
-                    iconFontFamily: controlCenter.iconFontFamily
-                    onClicked: {
-                        controlCenter.closeRequested();
-                        Quickshell.execDetached(["hyprlock"]);
-                    }
-                }
-
-                ControlCircleButton {
-                    x: parent.width - width
-                    y: 48 + tilesBlock.rowGap
-                    iconText: controlCenter.nightLightGlyph
-                    iconFontFamily: controlCenter.iconFontFamily
-                    active: controlCenter.nightLightEnabled
-                    busy: controlCenter.nightLightBusy
-                    onClicked: controlCenter.toggleNightLight()
+            ControlTile {
+                visible: controlCenter.ctrlShown("focus")
+                x: controlCenter.ctrlX("focus")
+                y: controlCenter.ctrlY("focus")
+                width: controlCenter.ctrlW("focus")
+                height: controlCenter.ctrlH("focus")
+                title: "Focus"
+                subtitle: controlCenter.focusEnabled ? "Paused" : "Off"
+                iconText: controlCenter.focusGlyph
+                iconFontFamily: controlCenter.iconFontFamily
+                textFontFamily: controlCenter.textFontFamily
+                active: controlCenter.focusEnabled
+                busy: controlCenter.focusBusy
+                onClicked: {
+                    if (!controlCenter.focusBusy)
+                        controlCenter.toggleFocus();
                 }
             }
+
+            // battery: click cycles the TLP mode (Power Saver -> Balanced -> Performance)
+            ControlTile {
+                visible: controlCenter.ctrlShown("battery")
+                x: controlCenter.ctrlX("battery")
+                y: controlCenter.ctrlY("battery")
+                width: controlCenter.ctrlW("battery")
+                height: controlCenter.ctrlH("battery")
+                title: "Battery"
+                subtitle: controlCenter.batteryTileSubtitle
+                subtitleIsError: controlCenter.batteryModeError.length > 0
+                iconText: controlCenter.batteryModeGlyphs[controlCenter.batteryModeIndex]
+                iconFontFamily: controlCenter.iconFontFamily
+                textFontFamily: controlCenter.textFontFamily
+                active: controlCenter.batteryTlpAvailable && controlCenter.batteryModeIndex !== 1
+                busy: controlCenter.batteryModeBusy
+                onClicked: controlCenter.cycleBatteryMode()
+            }
+
+            ControlCircleButton {
+                visible: controlCenter.ctrlShown("lock")
+                x: controlCenter.ctrlX("lock")
+                y: controlCenter.ctrlY("lock")
+                width: controlCenter.ctrlW("lock")
+                height: controlCenter.ctrlH("lock")
+                iconText: controlCenter.lockGlyph
+                iconFontFamily: controlCenter.iconFontFamily
+                onClicked: {
+                    controlCenter.closeRequested();
+                    Quickshell.execDetached(["hyprlock"]);
+                }
+            }
+
+            ControlCircleButton {
+                visible: controlCenter.ctrlShown("nightlight")
+                x: controlCenter.ctrlX("nightlight")
+                y: controlCenter.ctrlY("nightlight")
+                width: controlCenter.ctrlW("nightlight")
+                height: controlCenter.ctrlH("nightlight")
+                iconText: controlCenter.nightLightGlyph
+                iconFontFamily: controlCenter.iconFontFamily
+                active: controlCenter.nightLightEnabled
+                busy: controlCenter.nightLightBusy
+                onClicked: controlCenter.toggleNightLight()
+            }
+
             ControlSliderCard {
                 id: brightnessCard
-                visible: controlCenter.sectionShown("display")
-                y: controlCenter.sectionY("display")
-                width: parent.width
-                height: 52
+                visible: controlCenter.ctrlShown("display")
+                x: controlCenter.ctrlX("display")
+                y: controlCenter.ctrlY("display")
+                width: controlCenter.ctrlW("display")
+                height: controlCenter.ctrlH("display")
                 title: "Display"
                 openable: true
                 onOpened: controlCenter.openSubPage("display")
@@ -1461,10 +1451,11 @@ Item {
 
             ControlSliderCard {
                 id: volumeCard
-                visible: controlCenter.sectionShown("sound")
-                y: controlCenter.sectionY("sound")
-                width: parent.width
-                height: 52
+                visible: controlCenter.ctrlShown("sound")
+                x: controlCenter.ctrlX("sound")
+                y: controlCenter.ctrlY("sound")
+                width: controlCenter.ctrlW("sound")
+                height: controlCenter.ctrlH("sound")
                 title: "Sound"
                 openable: true
                 onOpened: controlCenter.openSubPage("sound")
@@ -1497,10 +1488,11 @@ Item {
             }
 
             NotificationHistoryCard {
-                visible: controlCenter.sectionShown("notifications")
-                y: controlCenter.sectionY("notifications")
-                width: parent.width
-                height: 164
+                visible: controlCenter.ctrlShown("notifications")
+                x: controlCenter.ctrlX("notifications")
+                y: controlCenter.ctrlY("notifications")
+                width: controlCenter.ctrlW("notifications")
+                height: controlCenter.ctrlH("notifications")
                 history: controlCenter.notificationHistory
                 iconFontFamily: controlCenter.iconFontFamily
                 textFontFamily: controlCenter.textFontFamily

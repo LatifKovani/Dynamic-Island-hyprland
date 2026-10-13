@@ -3,7 +3,7 @@ singleton UiSettings 1.0 UiSettings.qml
 SettingsChipList 1.0 SettingsChipList.qml
 SettingsColorRow 1.0 SettingsColorRow.qml
 SettingsGroup 1.0 SettingsGroup.qml
-SettingsLayoutPreview 1.0 SettingsLayoutPreview.qml
+SettingsLayoutEditor 1.0 SettingsLayoutEditor.qml
 SettingsPage 1.0 SettingsPage.qml
 SettingsPageAppearance 1.0 SettingsPageAppearance.qml
 SettingsPageBar 1.0 SettingsPageBar.qml
@@ -16,7 +16,6 @@ SettingsPageNotifications 1.0 SettingsPageNotifications.qml
 SettingsPagePlaceholder 1.0 SettingsPagePlaceholder.qml
 SettingsPageSystem 1.0 SettingsPageSystem.qml
 SettingsRow 1.0 SettingsRow.qml
-SettingsSectionList 1.0 SettingsSectionList.qml
 SettingsSegmented 1.0 SettingsSegmented.qml
 SettingsSlider 1.0 SettingsSlider.qml
 SettingsSwitch 1.0 SettingsSwitch.qml

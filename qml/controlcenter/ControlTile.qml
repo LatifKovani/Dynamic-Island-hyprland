@@ -19,6 +19,8 @@ Rectangle {
     // when true the badge itself is a separate button (e.g. Wi-Fi / Bluetooth power toggle)
     property bool badgeToggles: false
     property bool busy: false
+    // too narrow for text (a tile one grid cell wide): only the round badge is shown
+    readonly property bool compact: width < 70
 
     implicitHeight: 48
     height: implicitHeight
@@ -44,12 +46,11 @@ Rectangle {
 
     Rectangle {
         id: badge
-        anchors.left: parent.left
-        anchors.leftMargin: 7
+        x: root.compact ? (root.width - width) / 2 : 7
         anchors.verticalCenter: parent.verticalCenter
-        width: 34
-        height: 34
-        radius: 17
+        width: Math.min(34, root.height - 8)
+        height: width
+        radius: width / 2
         color: root.active ? TideTheme.accent : TideTheme.fgA(0.10)
         Behavior on color {
             ColorAnimation {
@@ -74,6 +75,7 @@ Rectangle {
     }
 
     Column {
+        visible: !root.compact
         anchors.left: badge.right
         anchors.leftMargin: 9
         anchors.right: parent.right
