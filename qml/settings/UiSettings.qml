@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../controlcenter/CcLayout.js" as CcLayout
 
 // Persistent UI settings for Tide-island.
 // Stored in ~/.config/tide-island/ui-settings.json - a separate file from the backend's
@@ -55,8 +56,9 @@ Singleton {
     property alias launcherHidden: store.launcherHidden
 
     // ---- Control center ----
-    property alias ccOrder: store.ccOrder
-    property alias ccHidden: store.ccHidden
+    // ccLayout: [{id, x, y, w, h}] in grid cells, ccCols: grid columns (see CcLayout.js)
+    property alias ccCols: store.ccCols
+    property alias ccLayout: store.ccLayout
     property alias ccShowHeader: store.ccShowHeader
 
     // ---- Notifications ----
@@ -137,8 +139,8 @@ Singleton {
     }
 
     function resetControlCenter() {
-        store.ccOrder = ["connectivity", "sound", "display", "notifications"];
-        store.ccHidden = [];
+        store.ccCols = CcLayout.DEFAULT_COLS;
+        store.ccLayout = CcLayout.defaultLayout(CcLayout.DEFAULT_COLS);
         store.ccShowHeader = true;
     }
 
@@ -229,8 +231,72 @@ Singleton {
             property var launcherFavourites: ["Brave", "kitty", "Spotify", "Neovim", "Visual Studio Code"]
             property var launcherHidden: ["Avahi Zeroconf Browser", "Avahi SSH Server Browser", "Avahi VNC Server Browser", "Bluetooth Adapters", "A Photo Tool (Libre)"]
 
-            property var ccOrder: ["connectivity", "sound", "display", "notifications"]
-            property var ccHidden: []
+            property int ccCols: 7
+            property var ccLayout: [
+                {
+                    id: "wifi",
+                    x: 0,
+                    y: 0,
+                    w: 3,
+                    h: 1
+                },
+                {
+                    id: "focus",
+                    x: 3,
+                    y: 0,
+                    w: 3,
+                    h: 1
+                },
+                {
+                    id: "lock",
+                    x: 6,
+                    y: 0,
+                    w: 1,
+                    h: 1
+                },
+                {
+                    id: "bluetooth",
+                    x: 0,
+                    y: 1,
+                    w: 3,
+                    h: 1
+                },
+                {
+                    id: "battery",
+                    x: 3,
+                    y: 1,
+                    w: 3,
+                    h: 1
+                },
+                {
+                    id: "nightlight",
+                    x: 6,
+                    y: 1,
+                    w: 1,
+                    h: 1
+                },
+                {
+                    id: "sound",
+                    x: 0,
+                    y: 2,
+                    w: 7,
+                    h: 1
+                },
+                {
+                    id: "display",
+                    x: 0,
+                    y: 3,
+                    w: 7,
+                    h: 1
+                },
+                {
+                    id: "notifications",
+                    x: 0,
+                    y: 4,
+                    w: 7,
+                    h: 3
+                }
+            ]
             property bool ccShowHeader: true
 
             property bool notifPopups: true

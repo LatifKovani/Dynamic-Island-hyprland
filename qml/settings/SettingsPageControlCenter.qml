@@ -1,13 +1,13 @@
 import QtQuick
 
 SettingsPage {
-    SettingsGroup {
-        title: "Preview"
-
-        SettingsLayoutPreview {
-            order: UiSettings.ccOrder
-            hidden: UiSettings.ccHidden
-            showHeader: UiSettings.ccShowHeader
+    SettingsLayoutEditor {
+        layout: UiSettings.ccLayout
+        cols: UiSettings.ccCols
+        showHeader: UiSettings.ccShowHeader
+        onEdited: (next, nextCols) => {
+            UiSettings.ccCols = nextCols;
+            UiSettings.ccLayout = next;
         }
     }
 
@@ -22,40 +22,6 @@ SettingsPage {
                 checked: UiSettings.ccShowHeader
                 onToggled: v => UiSettings.ccShowHeader = v
             }
-        }
-    }
-
-    SettingsGroup {
-        title: "Sections (top to bottom)"
-
-        SettingsSectionList {
-            sections: [
-                {
-                    id: "connectivity",
-                    label: "Quick tiles",
-                    description: "Wi-Fi, Bluetooth, Focus, Battery mode, Lock and Night Light"
-                },
-                {
-                    id: "display",
-                    label: "Display slider",
-                    description: "Screen brightness"
-                },
-                {
-                    id: "sound",
-                    label: "Sound slider",
-                    description: "Output volume"
-                },
-                {
-                    id: "notifications",
-                    label: "Notification history",
-                    description: "Recent notifications, with clear and dismiss"
-                }
-            ]
-            order: UiSettings.ccOrder
-            hidden: UiSettings.ccHidden
-            last: true
-            onOrderEdited: o => UiSettings.ccOrder = o
-            onHiddenEdited: h => UiSettings.ccHidden = h
         }
     }
 
@@ -129,7 +95,7 @@ SettingsPage {
     SettingsGroup {
         SettingsRow {
             title: "Reset Control Center"
-            description: "Restore the default layout"
+            description: "Restore the default layout, header and weather settings"
             last: true
             Rectangle {
                 width: resetLabel.implicitWidth + 28
