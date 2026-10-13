@@ -1,0 +1,45 @@
+{
+  "id": "ayu",
+  "name": "Ayu",
+  "variant": "dark",
+  "order": 90,
+  "colors": {
+    "bg": "#10141c",
+    "island": "#0b0e14",
+    "fg": "#bfbdb6",
+    "fg_dim": "#626a73",
+    "accent": "#e6b450",
+    "accent2": "#ff8f40",
+    "red": "#f07178",
+    "green": "#aad94c",
+    "yellow": "#ffb454",
+    "blue": "#39bae6",
+    "magenta": "#d2a6ff",
+    "cyan": "#95e6cb",
+    "orange": "#ff8f40",
+    "selection": "#273747",
+    "cursor": "#e6b450"
+  },
+  "ansi": [
+    "#1c212b",
+    "#f07178",
+    "#aad94c",
+    "#ffb454",
+    "#39bae6",
+    "#d2a6ff",
+    "#95e6cb",
+    "#bfbdb6",
+    "#626a73",
+    "#f07178",
+    "#aad94c",
+    "#e6b450",
+    "#59c2ff",
+    "#d2a6ff",
+    "#95e6cb",
+    "#e6e1cf"
+  ],
+  "nvim": {
+    "scheme": "ayu"
+  },
+  "wallpaper": ""
+}

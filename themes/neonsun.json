@@ -1,0 +1,45 @@
+{
+  "id": "neonsun",
+  "name": "Neonsun",
+  "variant": "dark",
+  "order": 100,
+  "colors": {
+    "bg": "#0b0b12",
+    "island": "#05050a",
+    "fg": "#c1c9e6",
+    "fg_dim": "#676b80",
+    "accent": "#00bfff",
+    "accent2": "#ff8f40",
+    "red": "#e66767",
+    "green": "#70cf67",
+    "yellow": "#faca64",
+    "blue": "#00bfff",
+    "magenta": "#ad6ff7",
+    "cyan": "#4cd4bd",
+    "orange": "#ff8f40",
+    "selection": "#3a3d4a",
+    "cursor": "#c1c9e6"
+  },
+  "ansi": [
+    "#2f313d",
+    "#e66767",
+    "#70cf67",
+    "#faca64",
+    "#00bfff",
+    "#ad6ff7",
+    "#4cd4bd",
+    "#a3aac2",
+    "#464957",
+    "#e66767",
+    "#70cf67",
+    "#faca64",
+    "#61bdff",
+    "#ad6ff7",
+    "#4cd4bd",
+    "#c1c9e6"
+  ],
+  "nvim": {
+    "scheme": "neonsun"
+  },
+  "wallpaper": ""
+}

@@ -1,0 +1,46 @@
+{
+  "id": "gruvbox-material-light",
+  "name": "Gruvbox Material Light",
+  "variant": "light",
+  "order": 25,
+  "colors": {
+    "bg": "#f9f5d7",
+    "island": "#141617",
+    "island_fg": "#d4be98",
+    "fg": "#654735",
+    "fg_dim": "#8c856d",
+    "accent": "#6c782e",
+    "accent2": "#c35e0a",
+    "red": "#c14a4a",
+    "green": "#6c782e",
+    "yellow": "#b47109",
+    "blue": "#45707a",
+    "magenta": "#945e80",
+    "cyan": "#4c7a5d",
+    "orange": "#c35e0a",
+    "selection": "#d1c7a3",
+    "cursor": "#654735"
+  },
+  "ansi": [
+    "#654735",
+    "#c14a4a",
+    "#6c782e",
+    "#b47109",
+    "#45707a",
+    "#945e80",
+    "#4c7a5d",
+    "#a69d81",
+    "#8c856d",
+    "#c14a4a",
+    "#6c782e",
+    "#b47109",
+    "#45707a",
+    "#945e80",
+    "#4c7a5d",
+    "#d1c7a3"
+  ],
+  "nvim": {
+    "scheme": "gruvbox-material-light"
+  },
+  "wallpaper": ""
+}

@@ -1,0 +1,45 @@
+{
+  "id": "onecat",
+  "name": "Onecat",
+  "variant": "dark",
+  "order": 90,
+  "colors": {
+    "bg": "#282c34",
+    "island": "#21252b",
+    "fg": "#abb2bf",
+    "fg_dim": "#6c7086",
+    "accent": "#61afef",
+    "accent2": "#d19a66",
+    "red": "#e06c75",
+    "green": "#98c379",
+    "yellow": "#e5c07b",
+    "blue": "#61afef",
+    "magenta": "#c678dd",
+    "cyan": "#56b6c2",
+    "orange": "#d19a66",
+    "selection": "#3e4451",
+    "cursor": "#abb2bf"
+  },
+  "ansi": [
+    "#3e4451",
+    "#e06c75",
+    "#98c379",
+    "#e5c07b",
+    "#61afef",
+    "#c678dd",
+    "#56b6c2",
+    "#abb2bf",
+    "#545862",
+    "#e06c75",
+    "#98c379",
+    "#e5c07b",
+    "#61afef",
+    "#c678dd",
+    "#56b6c2",
+    "#c8ccd4"
+  ],
+  "nvim": {
+    "scheme": "onecat"
+  },
+  "wallpaper": ""
+}
