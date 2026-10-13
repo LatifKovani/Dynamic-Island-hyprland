@@ -82,7 +82,10 @@ Item {
     readonly property real subPageContentHeight: 432
     property bool nightLightEnabled: false
     property bool nightLightBusy: false
+    property bool nightLightPendingEnabled: false
+    property bool nightLightPendingStateChange: false
     property int nightLightTemperature: 4500
+    property int nightLightPendingTemperature: 4500
     property bool focusEnabled: false
     property bool focusBusy: false
     property var notificationHistory: []
@@ -104,6 +107,8 @@ Item {
     readonly property var wifiNetworks: wifiController ? wifiController.networks : null
 
     signal requestNotification(string appName, string summary, string body)
+    signal nightLightStateChanged(bool enabled, int temperature)
+    signal nightLightTemperatureRequested(int temperature)
     signal focusToggleRequested(bool enabled)
     signal notificationClearRequested
     signal notificationDismissRequested(var notif)
@@ -381,27 +386,30 @@ Item {
     function toggleNightLight() {
         if (nightLightBusy)
             return;
-        if (nightLightEnabled) {
-            nightLightEnabled = false;
-            nightLightDaemonProcess.running = false;
-            requestNotification("Night Light", "Night Light disabled", "");
-        } else {
-            nightLightBusy = true;
-            nightLightDaemonProcess.command = ["hyprsunset", "--temperature", nightLightTemperature.toString()];
-            nightLightDaemonProcess.running = true;
-        }
+        nightLightPendingEnabled = !nightLightEnabled;
+        nightLightPendingStateChange = true;
+        nightLightPendingTemperature = nightLightTemperature;
+        nightLightBusy = true;
+        nightLightCommandProcess.command = nightLightPendingEnabled
+                ? ["hyprctl", "--instance", "0", "hyprsunset", "temperature", nightLightTemperature.toString()]
+                : ["hyprctl", "--instance", "0", "hyprsunset", "identity"];
+        nightLightCommandProcess.running = true;
     }
 
     // Called by the Display page while the temperature slider moves (apply=false) and on release (apply=true).
     function setNightLightTemperature(kelvin, apply) {
-        nightLightTemperature = Math.max(1000, Math.min(10000, Math.round(kelvin)));
+        nightLightPendingTemperature = Math.max(1000, Math.min(10000, Math.round(kelvin)));
+        nightLightTemperatureRequested(nightLightPendingTemperature);
         if (!nightLightEnabled)
             return;
         if (apply) {
             nightLightApplyTimer.stop();
-            nightLightDaemonProcess.command = ["hyprsunset", "--temperature", nightLightTemperature.toString()];
-            nightLightDaemonProcess.running = false;
-            nightLightDaemonProcess.running = true;
+            if (!nightLightBusy) {
+                nightLightPendingStateChange = false;
+                nightLightBusy = true;
+                nightLightCommandProcess.command = ["hyprctl", "--instance", "0", "hyprsunset", "temperature", nightLightPendingTemperature.toString()];
+                nightLightCommandProcess.running = true;
+            }
         } else {
             nightLightApplyTimer.restart();
         }
@@ -933,21 +941,25 @@ Item {
         }
     }
     Process {
-        id: nightLightDaemonProcess
-        command: ["hyprsunset", "--temperature", controlCenter.nightLightTemperature.toString()]
+        id: nightLightCommandProcess
+        command: ["hyprctl", "--instance", "0", "hyprsunset", "identity"]
         running: false
-        onRunningChanged: {
-            if (running && controlCenter.nightLightBusy) {
-                controlCenter.nightLightBusy = false;
-                controlCenter.nightLightEnabled = true;
-                controlCenter.requestNotification("Night Light", "Night Light enabled", controlCenter.nightLightTemperature + "K");
-            }
-        }
         onExited: function (exitCode) {
-            if (controlCenter.nightLightBusy) {
-                controlCenter.nightLightBusy = false;
-                controlCenter.nightLightEnabled = false;
+            if (exitCode === 0) {
+                const enabled = controlCenter.nightLightPendingStateChange
+                        ? controlCenter.nightLightPendingEnabled
+                        : controlCenter.nightLightEnabled;
+                controlCenter.nightLightStateChanged(enabled, controlCenter.nightLightPendingTemperature);
+                controlCenter.requestNotification(
+                    "Night Light",
+                    enabled ? "Night Light enabled" : "Night Light disabled",
+                    enabled ? controlCenter.nightLightPendingTemperature + "K" : ""
+                );
+            } else {
+                controlCenter.requestNotification("Night Light", "Night Light command failed", "hyprctl exited with code " + exitCode);
             }
+            controlCenter.nightLightPendingStateChange = false;
+            controlCenter.nightLightBusy = false;
         }
     }
     Qml.Timer {
@@ -956,9 +968,10 @@ Item {
         repeat: false
         onTriggered: {
             if (controlCenter.nightLightEnabled) {
-                nightLightDaemonProcess.command = ["hyprsunset", "--temperature", controlCenter.nightLightTemperature.toString()];
-                nightLightDaemonProcess.running = false;
-                nightLightDaemonProcess.running = true;
+                controlCenter.nightLightPendingStateChange = false;
+                controlCenter.nightLightBusy = true;
+                controlCenter.nightLightCommandProcess.command = ["hyprctl", "--instance", "0", "hyprsunset", "temperature", controlCenter.nightLightPendingTemperature.toString()];
+                controlCenter.nightLightCommandProcess.running = true;
             }
         }
     }

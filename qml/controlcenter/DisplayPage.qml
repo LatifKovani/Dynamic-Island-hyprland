@@ -24,8 +24,8 @@ Item {
     readonly property string glyphMonitor: "\u{F0379}"
     readonly property string glyphMoon: "\uf186"
     readonly property var scaleChoices: [1.0, 1.25, 1.5, 1.75, 2.0]
-    readonly property int nightMin: 2500
-    readonly property int nightMax: 6500
+    readonly property int nightMin: 1000
+    readonly property int nightMax: 10000
 
     property var monitors: []
     // name -> { kind: "internal" | "ddc" | "none", value: 0..1, display: ddcutil display number, max: vcp max }

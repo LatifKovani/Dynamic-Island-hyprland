@@ -41,6 +41,39 @@ PanelWindow {
         id: hyprDispatch
     }
 
+    Process {
+        id: nightLightStateProcess
+        command: UiSettings.nightLightEnabled
+                ? ["hyprctl", "--instance", "0", "hyprsunset", "temperature", UiSettings.nightLightTemperature.toString()]
+                : ["hyprctl", "--instance", "0", "hyprsunset", "identity"]
+        running: true
+    }
+
+    Process {
+        id: nightLightTemperatureQuery
+        command: ["hyprctl", "--instance", "0", "hyprsunset", "temperature"]
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const temperature = parseInt(String(text).trim());
+                if (!isNaN(temperature) && temperature >= 1000 && temperature <= 20000
+                        && temperature !== UiSettings.nightLightTemperature)
+                    UiSettings.nightLightTemperature = temperature;
+            }
+        }
+    }
+
+    Qml.Timer {
+        id: nightLightTemperatureRefreshTimer
+        interval: 500
+        repeat: true
+        running: true
+        onTriggered: {
+            if (!nightLightTemperatureQuery.running)
+                nightLightTemperatureQuery.running = true;
+        }
+    }
+
     color: StyleTokens.transparent
     anchors {
         top: true
@@ -2932,6 +2965,13 @@ PanelWindow {
                 onLoaded: {
                     if (item) {
                         item.requestNotification.connect(islandContainer.showNotificationCapsule);
+                        item.nightLightStateChanged.connect(function (enabled, temperature) {
+                            UiSettings.nightLightEnabled = enabled;
+                            UiSettings.nightLightTemperature = temperature;
+                        });
+                        item.nightLightTemperatureRequested.connect(function (temperature) {
+                            UiSettings.nightLightTemperature = temperature;
+                        });
                         item.focusToggleRequested.connect(function (enabled) {
                             UiSettings.notifDnd = enabled;
                         });
@@ -2947,6 +2987,8 @@ PanelWindow {
                 sourceComponent: Component {
                     ControlCenterLayer {
                         focusEnabled: Notifs.dndEnabled
+                        nightLightEnabled: UiSettings.nightLightEnabled
+                        nightLightTemperature: UiSettings.nightLightTemperature
                         layoutItems: UiSettings.ccLayout
                         layoutCols: UiSettings.ccCols
                         layoutShowHeader: UiSettings.ccShowHeader

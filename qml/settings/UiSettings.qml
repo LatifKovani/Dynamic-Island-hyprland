@@ -60,6 +60,8 @@ Singleton {
     property alias ccCols: store.ccCols
     property alias ccLayout: store.ccLayout
     property alias ccShowHeader: store.ccShowHeader
+    property alias nightLightEnabled: store.nightLightEnabled
+    property alias nightLightTemperature: store.nightLightTemperature
 
     // ---- Notifications ----
     property alias notifPopups: store.notifPopups
@@ -298,6 +300,8 @@ Singleton {
                 }
             ]
             property bool ccShowHeader: true
+            property bool nightLightEnabled: false
+            property int nightLightTemperature: 4500
 
             property bool notifPopups: true
             property int notifDuration: 1250
