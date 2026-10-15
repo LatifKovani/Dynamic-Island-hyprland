@@ -697,6 +697,9 @@ Item {
                         id: grab
                         anchors.fill: parent
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        // the settings page is a Flickable: without this, dragging up scrolls the page
+                        // instead of moving the control
+                        preventStealing: true
                         cursorShape: blk.moving ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                         onPressed: mouse => {
                             root.forceActiveFocus();
@@ -736,6 +739,7 @@ Item {
                             id: handle
                             anchors.fill: parent
                             anchors.margins: -4
+                            preventStealing: true
                             cursorShape: Qt.SizeFDiagCursor
                             onPressed: mouse => {
                                 root.forceActiveFocus();

@@ -26,6 +26,20 @@ FocusScope {
     property real reorderPointerX: 0
     property string suppressedOpenUri: ""
 
+    // Folders: true = draw our own folder icon (ShelfFolderIcon), false = use the icon theme's
+    // folder. Flip this to compare the two.
+    readonly property bool useDrawnFolder: true
+    // the icon theme's folder icon, or "" when the theme has none under any usual name
+    readonly property string themeFolderSource: {
+        const names = ["folder", "inode-directory", "folder-blue", "folder-default"];
+        for (let i = 0; i < names.length; i++) {
+            const path = Quickshell.iconPath(names[i], true);
+            if (path !== "")
+                return path;
+        }
+        return "";
+    }
+
     readonly property int visibleCapacity: 5
     readonly property real horizontalPadding: 18
     readonly property real cardWidth: 176
@@ -366,6 +380,8 @@ FocusScope {
                 required property string fallbackIconName
                 required property string iconSource
                 required property bool directory
+                // folders are drawn by ShelfFolderIcon instead of using the backend's icon
+                readonly property bool drawnFolder: directory && root.useDrawnFolder
 
                 readonly property bool selected: index === root.selectedIndex
                 readonly property bool reorderSource: root.reorderActive
@@ -391,7 +407,7 @@ FocusScope {
                     Drag.supportedActions: Qt.CopyAction
                     Drag.proposedAction: Qt.CopyAction
                     Drag.hotSpot: Qt.point(width / 2, height / 2)
-                    Drag.imageSource: systemIcon.source
+                    Drag.imageSource: fileDelegate.directory && root.themeFolderSource !== "" ? root.themeFolderSource : systemIcon.source
                     Drag.mimeData: root.dragMimeData(fileDelegate.uri, fileDelegate.filePath)
 
                     transform: [
@@ -424,19 +440,30 @@ FocusScope {
                             anchors.centerIn: parent
                             width: 108
                             height: 108
-                            source: fileDelegate.iconSource !== ""
-                                ? fileDelegate.iconSource
-                                : Quickshell.iconPath(fileDelegate.fallbackIconName, true)
+                            visible: !fileDelegate.drawnFolder
+                            source: fileDelegate.directory && root.themeFolderSource !== ""
+                                ? root.themeFolderSource
+                                : (fileDelegate.iconSource !== ""
+                                    ? fileDelegate.iconSource
+                                    : Quickshell.iconPath(fileDelegate.fallbackIconName, true))
                             fillMode: Image.PreserveAspectFit
                             asynchronous: true
                             smooth: true
                             mipmap: true
                         }
 
+                        ShelfFolderIcon {
+                            anchors.centerIn: parent
+                            width: 108
+                            height: 108
+                            visible: fileDelegate.drawnFolder
+                            tint: TideTheme.accent
+                        }
+
                         Text {
                             anchors.centerIn: parent
                             z: 2
-                            visible: systemIcon.status === Image.Error || systemIcon.source.toString() === ""
+                            visible: !fileDelegate.drawnFolder && (systemIcon.status === Image.Error || systemIcon.source.toString() === "")
                             text: fileDelegate.directory ? "\uf07b" : "\uf15b"
                             color: StyleTokens.textSecondary
                             font.family: root.iconFontFamily

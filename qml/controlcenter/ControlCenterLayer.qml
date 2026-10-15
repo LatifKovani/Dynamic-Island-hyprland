@@ -82,10 +82,7 @@ Item {
     readonly property real subPageContentHeight: 432
     property bool nightLightEnabled: false
     property bool nightLightBusy: false
-    property bool nightLightPendingEnabled: false
-    property bool nightLightPendingStateChange: false
     property int nightLightTemperature: 4500
-    property int nightLightPendingTemperature: 4500
     property bool focusEnabled: false
     property bool focusBusy: false
     property var notificationHistory: []
@@ -107,8 +104,6 @@ Item {
     readonly property var wifiNetworks: wifiController ? wifiController.networks : null
 
     signal requestNotification(string appName, string summary, string body)
-    signal nightLightStateChanged(bool enabled, int temperature)
-    signal nightLightTemperatureRequested(int temperature)
     signal focusToggleRequested(bool enabled)
     signal notificationClearRequested
     signal notificationDismissRequested(var notif)
@@ -383,33 +378,45 @@ Item {
         refreshBatteryModeState();
     }
 
+    // Night Light is a hyprsunset process that has to outlive this panel: the panel is destroyed
+    // every time the control center closes, and a child process would be killed with it. So
+    // hyprsunset is started detached, and the panel only asks whether it is running.
+    function startNightLight() {
+        Quickshell.execDetached(["sh", "-c", "pkill -x hyprsunset; exec hyprsunset --temperature " + nightLightTemperature]);
+    }
+    function stopNightLight() {
+        Quickshell.execDetached(["pkill", "-x", "hyprsunset"]);
+    }
+    // re-read whether hyprsunset is running (and at what temperature) from the system
+    function refreshNightLightState() {
+        if (nightLightBusy || nightLightCheckProcess.running)
+            return;
+        nightLightCheckProcess.running = true;
+    }
+
     function toggleNightLight() {
         if (nightLightBusy)
             return;
-        nightLightPendingEnabled = !nightLightEnabled;
-        nightLightPendingStateChange = true;
-        nightLightPendingTemperature = nightLightTemperature;
-        nightLightBusy = true;
-        nightLightCommandProcess.command = nightLightPendingEnabled
-                ? ["hyprctl", "--instance", "0", "hyprsunset", "temperature", nightLightTemperature.toString()]
-                : ["hyprctl", "--instance", "0", "hyprsunset", "identity"];
-        nightLightCommandProcess.running = true;
+        if (nightLightEnabled) {
+            nightLightEnabled = false;
+            stopNightLight();
+            requestNotification("Night Light", "Night Light disabled", "");
+        } else {
+            nightLightBusy = true;
+            startNightLight();
+            // give it a moment to start, then confirm it is really running
+            nightLightVerifyTimer.restart();
+        }
     }
 
     // Called by the Display page while the temperature slider moves (apply=false) and on release (apply=true).
     function setNightLightTemperature(kelvin, apply) {
-        nightLightPendingTemperature = Math.max(1000, Math.min(10000, Math.round(kelvin)));
-        nightLightTemperatureRequested(nightLightPendingTemperature);
+        nightLightTemperature = Math.max(1000, Math.min(10000, Math.round(kelvin)));
         if (!nightLightEnabled)
             return;
         if (apply) {
             nightLightApplyTimer.stop();
-            if (!nightLightBusy) {
-                nightLightPendingStateChange = false;
-                nightLightBusy = true;
-                nightLightCommandProcess.command = ["hyprctl", "--instance", "0", "hyprsunset", "temperature", nightLightPendingTemperature.toString()];
-                nightLightCommandProcess.running = true;
-            }
+            startNightLight();
         } else {
             nightLightApplyTimer.restart();
         }
@@ -890,6 +897,7 @@ Item {
             sliderIntroTimer.interval = sliderIntroDelay;
             sliderIntroTimer.restart();
             refreshBatteryModeState();
+            refreshNightLightState();
             requestWifiStateRefresh();
             if (wifiPanelOpen && wifiSupported && wifiEnabled)
                 requestWifiListRefresh(true);
@@ -910,6 +918,7 @@ Item {
         SystemServices.requestBrightness();
         SystemServices.requestVolume();
         refreshBatteryModeState();
+        refreshNightLightState();
     }
 
     Behavior on opacity {
@@ -940,39 +949,47 @@ Item {
             easing.type: Easing.OutCubic
         }
     }
+    // asks the system whether hyprsunset is running: prints "<pid> hyprsunset --temperature <K>"
     Process {
-        id: nightLightCommandProcess
-        command: ["hyprctl", "--instance", "0", "hyprsunset", "identity"]
+        id: nightLightCheckProcess
+        command: ["pgrep", "-a", "-x", "hyprsunset"]
         running: false
-        onExited: function (exitCode) {
-            if (exitCode === 0) {
-                const enabled = controlCenter.nightLightPendingStateChange
-                        ? controlCenter.nightLightPendingEnabled
-                        : controlCenter.nightLightEnabled;
-                controlCenter.nightLightStateChanged(enabled, controlCenter.nightLightPendingTemperature);
-                controlCenter.requestNotification(
-                    "Night Light",
-                    enabled ? "Night Light enabled" : "Night Light disabled",
-                    enabled ? controlCenter.nightLightPendingTemperature + "K" : ""
-                );
-            } else {
-                controlCenter.requestNotification("Night Light", "Night Light command failed", "hyprctl exited with code " + exitCode);
+        stdout: StdioCollector {
+            onStreamFinished: {
+                // ignore blank lines and processes that have already exited
+                const live = text.split("\n").filter(l => l.trim() !== "" && l.indexOf("<defunct>") === -1);
+                const line = live.length > 0 ? live[0].trim() : "";
+                const found = line !== "";
+                if (controlCenter.nightLightBusy) {
+                    // we just tried to start it
+                    controlCenter.nightLightBusy = false;
+                    controlCenter.nightLightEnabled = found;
+                    if (found)
+                        controlCenter.requestNotification("Night Light", "Night Light enabled", controlCenter.nightLightTemperature + "K");
+                    else
+                        controlCenter.requestNotification("Night Light", "Night Light could not start", "Is hyprsunset installed?");
+                    return;
+                }
+                controlCenter.nightLightEnabled = found;
+                const match = line.match(/--temperature[ =](\d+)/) || line.match(/\s-t[ =]?(\d+)/);
+                if (found && match)
+                    controlCenter.nightLightTemperature = Math.max(1000, Math.min(10000, parseInt(match[1])));
             }
-            controlCenter.nightLightPendingStateChange = false;
-            controlCenter.nightLightBusy = false;
         }
+    }
+    Qml.Timer {
+        id: nightLightVerifyTimer
+        interval: 600
+        repeat: false
+        onTriggered: nightLightCheckProcess.running = true
     }
     Qml.Timer {
         id: nightLightApplyTimer
         interval: 140
         repeat: false
         onTriggered: {
-            if (controlCenter.nightLightEnabled) {
-                controlCenter.nightLightPendingStateChange = false;
-                controlCenter.nightLightBusy = true;
-                controlCenter.nightLightCommandProcess.command = ["hyprctl", "--instance", "0", "hyprsunset", "temperature", controlCenter.nightLightPendingTemperature.toString()];
-                controlCenter.nightLightCommandProcess.running = true;
-            }
+            if (controlCenter.nightLightEnabled)
+                controlCenter.startNightLight();
         }
     }
     Connections {

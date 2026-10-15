@@ -9,8 +9,31 @@ PanelWindow {
 
     signal closeRequested
 
-    property string currentPage: "bar"
+    // reopens on the page (and scroll position) it was closed on
+    property string currentPage: pageLabel(UiSettings.settingsPage) !== "" ? UiSettings.settingsPage : "bar"
     property string query: ""
+
+    onCurrentPageChanged: {
+        if (UiSettings.settingsPage !== currentPage)
+            UiSettings.settingsPage = currentPage;
+    }
+
+    function savedScroll(id) {
+        const list = UiSettings.settingsScroll || [];
+        for (let i = 0; i < list.length; i++)
+            if (list[i].id === id)
+                return Number(list[i].y) || 0;
+        return 0;
+    }
+    function saveScroll(id, y) {
+        const next = (UiSettings.settingsScroll || []).filter(e => e.id !== id);
+        if (y > 0)
+            next.push({
+                id: id,
+                y: Math.round(y)
+            });
+        UiSettings.settingsScroll = next;
+    }
 
     readonly property var pages: [
         {
@@ -350,6 +373,7 @@ PanelWindow {
                 }
 
                 Loader {
+                    id: pageLoader
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: title.bottom
@@ -357,6 +381,42 @@ PanelWindow {
                     anchors.bottom: parent.bottom
                     visible: win.query.trim() === ""
                     sourceComponent: win.pageComponent(win.currentPage)
+
+                    property bool restoring: false
+                    property string scrollPage: ""
+
+                    onLoaded: {
+                        // wait a tick: the page's content height is only known after layout
+                        restoring = true;
+                        const id = win.currentPage;
+                        Qt.callLater(() => {
+                            if (item && id === win.currentPage && item.contentHeight !== undefined) {
+                                const maxY = Math.max(0, item.contentHeight - item.height);
+                                item.contentY = Math.min(win.savedScroll(id), maxY);
+                            }
+                            restoring = false;
+                        });
+                    }
+
+                    Connections {
+                        target: pageLoader.item
+                        ignoreUnknownSignals: true
+                        function onContentYChanged() {
+                            if (pageLoader.restoring)
+                                return;
+                            pageLoader.scrollPage = win.currentPage;
+                            scrollSaveTimer.restart();
+                        }
+                    }
+
+                    Timer {
+                        id: scrollSaveTimer
+                        interval: 400
+                        onTriggered: {
+                            if (pageLoader.item && pageLoader.scrollPage === win.currentPage)
+                                win.saveScroll(pageLoader.scrollPage, pageLoader.item.contentY);
+                        }
+                    }
                 }
 
                 // search results

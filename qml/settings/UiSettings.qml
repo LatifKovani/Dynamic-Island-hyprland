@@ -55,13 +55,16 @@ Singleton {
     property alias launcherFavourites: store.launcherFavourites
     property alias launcherHidden: store.launcherHidden
 
+    // ---- Settings window (where you left off) ----
+    property alias settingsPage: store.settingsPage
+    // [{id, y}] scroll position of each page
+    property alias settingsScroll: store.settingsScroll
+
     // ---- Control center ----
     // ccLayout: [{id, x, y, w, h}] in grid cells, ccCols: grid columns (see CcLayout.js)
     property alias ccCols: store.ccCols
     property alias ccLayout: store.ccLayout
     property alias ccShowHeader: store.ccShowHeader
-    property alias nightLightEnabled: store.nightLightEnabled
-    property alias nightLightTemperature: store.nightLightTemperature
 
     // ---- Notifications ----
     property alias notifPopups: store.notifPopups
@@ -233,6 +236,9 @@ Singleton {
             property var launcherFavourites: ["Brave", "kitty", "Spotify", "Neovim", "Visual Studio Code"]
             property var launcherHidden: ["Avahi Zeroconf Browser", "Avahi SSH Server Browser", "Avahi VNC Server Browser", "Bluetooth Adapters", "A Photo Tool (Libre)"]
 
+            property string settingsPage: "bar"
+            property var settingsScroll: []
+
             property int ccCols: 7
             property var ccLayout: [
                 {
@@ -300,8 +306,6 @@ Singleton {
                 }
             ]
             property bool ccShowHeader: true
-            property bool nightLightEnabled: false
-            property int nightLightTemperature: 4500
 
             property bool notifPopups: true
             property int notifDuration: 1250

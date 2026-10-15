@@ -67,12 +67,7 @@ Item {
 
     Process {
         id: statsProcess
-        command: ["sh", "-c", [
-                'a=$(head -n1 /proc/stat); sleep 0.4; b=$(head -n1 /proc/stat);',
-                'echo "$a"; echo "$b";',
-                "grep -E '^(MemTotal|MemAvailable):' /proc/meminfo;",
-                'df -B1 --output=size,used,avail "$HOME" | tail -n1'
-            ].join(" ")]
+        command: ["sh", "-c", ['a=$(head -n1 /proc/stat); sleep 0.4; b=$(head -n1 /proc/stat);', 'echo "$a"; echo "$b";', "grep -E '^(MemTotal|MemAvailable):' /proc/meminfo;", 'df -B1 --output=size,used,avail "$HOME" | tail -n1'].join(" ")]
         running: false
         stdout: StdioCollector {
             onStreamFinished: root.parseStats(text)
@@ -108,7 +103,7 @@ Item {
                 },
                 {
                     name: "Memory",
-                    glyph: "\uf538",
+                    glyph: "\udb80\udf5b",
                     color: TideTheme.blue,
                     value: root.memory,
                     sub: root.memoryText
