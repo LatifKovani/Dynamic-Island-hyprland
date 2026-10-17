@@ -9,6 +9,7 @@ Item {
     property string textFontFamily: ""
     property bool showCondition: false
 
+    focus: showCondition
     opacity: showCondition ? 1 : 0
     anchors.fill: parent
 
@@ -82,6 +83,11 @@ Item {
     }
 
     Component.onCompleted: loadTodos()
+
+    onShowConditionChanged: {
+        if (showCondition)
+            todoInput.forceActiveFocus();
+    }
 
     Column {
         anchors.fill: parent

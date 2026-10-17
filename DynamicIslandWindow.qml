@@ -124,7 +124,7 @@ PanelWindow {
             return WlrKeyboardFocus.Exclusive;
         if (!root.monitorFocused)
             return WlrKeyboardFocus.None;
-        if (islandContainer.appLauncherLayerVisible || islandContainer.powerMenuLayerVisible || islandContainer.polkitAuthLayerVisible)
+        if (islandContainer.appLauncherLayerVisible || islandContainer.powerMenuLayerVisible || islandContainer.polkitAuthLayerVisible || islandContainer.todoLayerVisible)
             return WlrKeyboardFocus.Exclusive;
         if (root.overviewVisible || root.connectivityPromptActive || (islandContainer.expandedLayerVisible && !islandContainer.expandedByPlayerAutoOpen))
             return WlrKeyboardFocus.OnDemand;
@@ -414,7 +414,7 @@ PanelWindow {
     FocusScope {
         id: islandContainer
         anchors.fill: parent
-        focus: root.monitorFocused && (root.overviewVisible || root.connectivityPromptActive || islandContainer.appLauncherLayerVisible || islandContainer.powerMenuLayerVisible || islandContainer.wallpaperPickerLayerVisible || islandContainer.themePickerLayerVisible)
+        focus: root.monitorFocused && (root.overviewVisible || root.connectivityPromptActive || islandContainer.appLauncherLayerVisible || islandContainer.powerMenuLayerVisible || islandContainer.wallpaperPickerLayerVisible || islandContainer.themePickerLayerVisible || islandContainer.todoLayerVisible)
 
         property real lockUnlockCapsuleWidth: 170
         property bool lockUnlockResetting: false
@@ -1308,6 +1308,8 @@ PanelWindow {
             abortSideTransientMode();
             clearTransientCapsule();
             islandState = "todo";
+            root.requestActivate();
+            islandContainer.forceActiveFocus();
             todoTimerPointerSeen = pillLive();
             mainCapsule.displayedWidth = mainCapsule.baseTargetWidth;
             stopAutoHideTimer();
