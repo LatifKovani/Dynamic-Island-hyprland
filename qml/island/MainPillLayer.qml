@@ -405,92 +405,126 @@ Item {
 
         // ---- battery (same look as the control center header) ----
         Item {
+            id: pillBattery
             x: 0
             y: 8
-            width: 40
+            width: 80
             height: 17
-
             visible: root.batteryCapacity >= 0
 
-            readonly property color bodyColor: root.batteryCapacity <= 20 ? StyleTokens.danger : StyleTokens.white
-            readonly property color emptyColor: TideTheme.fgA(0.56)
+            readonly property int bw: 34
+            readonly property int bh: 16
+            readonly property int r: 5
+            readonly property real level: Math.max(0, Math.min(100, root.batteryCapacity))
+            readonly property color chargingGreen: "#5fc466"
+            readonly property color fillColor: root.isCharging ? chargingGreen : (root.batteryCapacity <= 20 ? TideTheme.red : TideTheme.fg)
+            readonly property color emptyColor: TideTheme.fgA(0.35)
 
-            Rectangle {
-                id: batteryBody
-                x: 0
-                y: 0
-                width: 37
-                height: 17
-                radius: 6
-                color: parent.emptyColor
-                clip: true
+            Text {
+                id: pillBatteryText
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                width: 38
+                horizontalAlignment: Text.AlignRight
+                text: root.batteryCapacity + " %"
+                color: TideTheme.fg
+                font.pixelSize: 15
+                font.family: root.textFontFamily
+                font.weight: Font.Medium
+            }
 
-                Rectangle {
-                    x: 0
-                    y: 0
-                    height: 17
-                    width: Math.max(12, 37 * (root.batteryCapacity / 100.0))
-                    radius: 0
-                    topLeftRadius: 6
-                    bottomLeftRadius: 6
-                    topRightRadius: root.batteryCapacity >= 85 ? 6 : 0
-                    bottomRightRadius: root.batteryCapacity >= 85 ? 6 : 0
-                    color: batteryBody.parent.bodyColor
+            Item {
+                anchors.left: pillBatteryText.right
+                anchors.leftMargin: 5
+                anchors.verticalCenter: parent.verticalCenter
+                width: pillBattery.bw + 3
+                height: pillBattery.bh
 
-                    Behavior on width {
-                        NumberAnimation {
-                            duration: 300
-                            easing.type: Easing.OutCubic
+                ClippingRectangle {
+                    id: pillBatteryBody
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: pillBattery.bw
+                    height: pillBattery.bh
+                    radius: pillBattery.r
+                    color: pillBattery.emptyColor
+                    antialiasing: true
+
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        width: parent.width * (pillBattery.level / 100.0)
+                        radius: 0
+                        color: pillBattery.fillColor
+
+                        Behavior on width {
+                            NumberAnimation {
+                                duration: 300
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 300
+                            }
+                        }
+                    }
+
+                    Item {
+                        id: pillBolt
+                        visible: root.isCharging
+                        anchors.centerIn: parent
+                        width: 14
+                        height: 14
+
+                        readonly property real outline: 1.6
+                        readonly property var offsets: [[-1, 0], [1, 0], [0, -1], [0, 1], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]
+
+                        Repeater {
+                            model: pillBolt.offsets
+
+                            delegate: Text {
+                                required property var modelData
+                                anchors.centerIn: parent
+                                anchors.horizontalCenterOffset: modelData[0] * pillBolt.outline
+                                anchors.verticalCenterOffset: modelData[1] * pillBolt.outline
+                                text: "\uf0e7"
+                                color: "#1c1c1e"
+                                font.pixelSize: 13
+                                font.family: root.iconFontFamily
+                            }
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "\uf0e7"
+                            color: "white"
+                            font.pixelSize: 13
+                            font.family: root.iconFontFamily
                         }
                     }
                 }
 
-                Row {
-                    visible: root.isCharging
-                    anchors.centerIn: parent
-                    spacing: 2
-
-                    Text {
-                        text: root.batteryCapacity + ""
-                        color: "black"
-                        font.pixelSize: 12
-                        font.family: root.textFontFamily
-                        font.weight: Font.DemiBold
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                    Text {
-                        text: "\uf0e7"
-                        color: "#242424"
-                        font.pixelSize: 11
-                        font.family: root.iconFontFamily
-                        anchors.verticalCenter: parent.verticalCenter
+                Rectangle {
+                    width: 2
+                    height: 5
+                    radius: 1
+                    anchors.left: pillBatteryBody.right
+                    anchors.leftMargin: 1
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: pillBattery.level >= 100 ? pillBattery.fillColor : pillBattery.emptyColor
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 300
+                        }
                     }
                 }
-
-                Text {
-                    visible: !root.isCharging
-                    anchors.centerIn: parent
-                    text: root.batteryCapacity + ""
-                    color: root.batteryCapacity <= 20 ? TideTheme.fg : "black"
-                    font.pixelSize: 13
-                    font.family: root.textFontFamily
-                    font.weight: root.batteryCapacity <= 20 ? Font.Bold : Font.DemiBold
-                }
-            }
-
-            Rectangle {
-                x: 38
-                y: 6
-                width: 2
-                height: 5
-                radius: 1
-                color: root.batteryCapacity >= 100 ? parent.bodyColor : parent.emptyColor
             }
         }
 
-        // ---- timer button -> Pomodoro ----
         Rectangle {
-            x: 52
+            x: 92
             y: 0
             width: 32
             height: 32
@@ -521,9 +555,8 @@ Item {
             }
         }
 
-        // ---- todo button -> Todo tab ----
         Rectangle {
-            x: 92
+            x: 130
             y: 0
             width: 32
             height: 32
@@ -554,9 +587,8 @@ Item {
             }
         }
 
-        // ---- lock button -> power menu ----
         Rectangle {
-            x: 132
+            x: 168
             y: 0
             width: 32
             height: 32
@@ -586,8 +618,6 @@ Item {
                 onClicked: root.lockRequested()
             }
         }
-
-        // ---- Up Next ----
         Text {
             x: 0
             y: 42

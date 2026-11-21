@@ -8,6 +8,16 @@ A small pill sits at the top of your screen and morphs into whatever you need: c
 
 ---
 
+## Showcase
+
+https://github.com/user-attachments/assets/PASTE-YOUR-VIDEO-LINK
+
+| Control Center                                         | Settings                                       |
+| ------------------------------------------------------ | ---------------------------------------------- |
+| ![Control Center](docs/screenshots/control-center.png) | ![Settings](docs/screenshots/settings.png)     |
+| **Theme picker**                                       | **File shelf**                                 |
+| ![Theme picker](docs/screenshots/theme-picker.png)     | ![File shelf](docs/screenshots/file-shelf.png) |
+
 ## Features
 
 **The island**
