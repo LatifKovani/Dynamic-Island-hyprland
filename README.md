@@ -1,4 +1,3 @@
-
 # Tide-island
 
 A Dynamic Island-style desktop shell for **Hyprland** (Wayland), written in **QML** on top of [Quickshell](https://quickshell.org/) with a small C++ backend plugin (`IslandBackend`).
@@ -10,6 +9,7 @@ A small pill sits at the top of your screen and morphs into whatever you need: c
 ---
 
 ## 🎬 Showcase
+
 https://github.com/user-attachments/assets/e5482447-4237-48dc-b511-83404be3d4ea
 
 | Control Center                                         | Settings                                                       |
