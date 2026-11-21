@@ -4,7 +4,7 @@ A Dynamic Island-style desktop shell for **Hyprland** (Wayland), written in **QM
 
 A small pill sits at the top of your screen and morphs into whatever you need: clock and calendar, music player, notifications, control center, app launcher, clipboard history, workspace overview, power menu and more. One colour theme drives the island, kitty, tmux, Hyprland, hyprlock and Neovim.
 
-> Forked from [enhaoswen/Tide-island](https://github.com/enhaoswen/Tide-island).
+> **Fork notice:** this project started as a fork of [enhaoswen/Tide-island](https://github.com/enhaoswen/Tide-island). Full credit to enhaoswen for the original idea and base. Since then I have rewritten and extended large parts of it on my own, so it has grown into a different project that goes well beyond the original. See [What's different from the original](#whats-different-from-the-original).
 
 ---
 
@@ -36,6 +36,25 @@ A small pill sits at the top of your screen and morphs into whatever you need: c
 - **Polkit authentication** dialog inside the island
 - **Notifications** shown in the island, with Do Not Disturb and history
 - **Settings window** with search, per-page reset and remembered scroll position
+
+---
+
+## What's different from the original
+
+Tide-island began from [enhaoswen's project](https://github.com/enhaoswen/Tide-island), but most of what you see here was added or redesigned by me:
+
+- **Settings window** with search, a page per area, per-page reset and remembered scroll position, backed by a live-reloading `ui-settings.json`
+- **Control Center grid editor**: drag, resize, add and remove controls, choose 5 to 9 columns, with undo
+- **Display and Sound pages** inside the Control Center (per-monitor brightness, scale, resolution and refresh rate, device switching, per-app volume)
+- **`tide-theme`**: one palette for the island, kitty, tmux, Hyprland, hyprlock, wallpaper and Neovim, with a theme picker in the island
+- **Redesigned hover pill**: system stats, clickable day strip, mini player, timer, todo and "Up Next"
+- **Timer and Pomodoro** with a timer pill and saved stats
+- **Hover and motion tuning**: configurable delays, bounce, grow and recede animations, reduce-motion mode
+- **Polkit authentication dialog** with a custom C++ agent
+- **Clipboard history, file shelf, workspace overview, power menu and notification handling** reworked and integrated into the island
+- Many bug fixes and structural changes across the QML and backend
+
+Some small features (the calendar and weather look, for example) were adapted from the original, and are credited as such.
 
 ---
 
@@ -240,9 +259,5 @@ Tip: drop a GIF or PNG at `assets/timer-mascot.gif` to get an animated mascot in
 
 ## Credits
 
-- Original project: [enhaoswen/Tide-island](https://github.com/enhaoswen/Tide-island)
+- Original project this was forked from: [enhaoswen/Tide-island](https://github.com/enhaoswen/Tide-island). Thanks for the foundation.
 - Built with [Quickshell](https://quickshell.org/)
-
-## License
-
-Add your license here.
