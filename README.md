@@ -12,13 +12,13 @@ A small pill sits at the top of your screen and morphs into whatever you need: c
 
 https://github.com/user-attachments/assets/e5482447-4237-48dc-b511-83404be3d4ea
 
+| Control Center                                         | Settings                                                       |
 | ------------------------------------------------------ | -------------------------------------------------------------- |
-| **Main Pill** | **Wallpaper Switcher** |
-| ![Main Pill](docs/screenshots/main-pill.png) | ![Wallpaper Switcher](docs/screenshots/wallpaper-switcher.png) |
-| Control Center | Settings |
-| ![Control Center](docs/screenshots/control-center.png) | ![Settings](docs/screenshots/settings.png) |
-| **Theme picker** | **File shelf** |
-| ![Theme picker](docs/screenshots/theme-picker.png) | ![File shelf](docs/screenshots/file-shelf.png) |
+| **Main Pill**                                          | **Wallpaper Switcher**                                         |
+| ![Main Pill](docs/screenshots/main-pill.png)           | ![Wallpaper Switcher](docs/screenshots/wallpaper-switcher.png) |
+| ![Control Center](docs/screenshots/control-center.png) | ![Settings](docs/screenshots/settings.png)                     |
+| **Theme picker**                                       | **File shelf**                                                 |
+| ![Theme picker](docs/screenshots/theme-picker.png)     | ![File shelf](docs/screenshots/file-shelf.png)                 |
 
 ## ✨ Features
 
