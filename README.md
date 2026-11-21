@@ -20,14 +20,6 @@ https://github.com/user-attachments/assets/e5482447-4237-48dc-b511-83404be3d4ea
 |                  **Theme Picker**                  |                     **Wallpaper Switcher**                     |                 **File Shelf**                 |
 | ![Theme Picker](docs/screenshots/theme-picker.png) | ![Wallpaper Switcher](docs/screenshots/wallpaper-switcher.png) | ![File Shelf](docs/screenshots/file-shelf.png) |
 
-| ------------------------------------------------------ | -------------------------------------------------------------- |
-| **Main Pill** | **Wallpaper Switcher** |
-| ![Main Pill](docs/screenshots/main-pill.png) | ![Wallpaper Switcher](docs/screenshots/wallpaper-switcher.png) |
-| Control Center | Settings |
-| ![Control Center](docs/screenshots/control-center.png) | ![Settings](docs/screenshots/settings.png) |
-| **Theme picker** | **File shelf** |
-| ![Theme picker](docs/screenshots/theme-picker.png) | ![File shelf](docs/screenshots/file-shelf.png) |
-
 ## ✨ Features
 
 **The island**
