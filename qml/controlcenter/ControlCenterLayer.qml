@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
 import IslandBackend
+import Quickshell.Widgets
 import "../connectivity"
 import "../island"
 import "CcLayout.js" as CcLayout
@@ -14,9 +15,9 @@ Item {
 
     readonly property var userConfig: UserConfig
 
-    signal weatherRequested()
-    signal closeRequested()
-    signal calendarRequested()
+    signal weatherRequested
+    signal closeRequested
+    signal calendarRequested
 
     property var weatherService: null
     property bool showCondition: false
@@ -1240,44 +1241,48 @@ Item {
                     anchors.right: parent.right
                     anchors.rightMargin: 2
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 5
+                    spacing: 6
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: batteryCapacity + " %"
+                        color: TideTheme.fg
+                        font.pixelSize: 15
+                        font.family: textFontFamily
+                        font.weight: Font.Medium
+                    }
 
                     Item {
-                        readonly property int tipW: 2
-                        readonly property int tipH: 5
-                        readonly property int outerR: 6
-                        readonly property int innerR: 3
-                        readonly property int bw: 37
-                        readonly property int bh: 17
-                        width: bw + tipW + 1
+                        id: headerBattery
+                        readonly property int bw: 34
+                        readonly property int bh: 16
+                        readonly property int r: 5
+                        readonly property real level: Math.max(0, Math.min(100, batteryCapacity))
+                        readonly property color chargingGreen: "#5fc466"
+                        readonly property color fillColor: isCharging ? chargingGreen : (batteryCapacity <= 20 ? TideTheme.red : TideTheme.fg)
+                        readonly property color emptyColor: TideTheme.fgA(0.35)
+
+                        width: bw + 3
                         height: bh
                         anchors.verticalCenter: parent.verticalCenter
 
-                        readonly property bool roundedEnd: batteryCapacity >= 85
-                        readonly property color bodyColor: batteryCapacity <= 20 ? TideTheme.red : TideTheme.fg
-                        readonly property color emptyColor: TideTheme.fgA(0.56)
-
-                        Rectangle {
+                        ClippingRectangle {
                             id: headerBatteryBody
                             anchors.left: parent.left
                             anchors.verticalCenter: parent.verticalCenter
-                            width: parent.bw
-                            height: parent.bh
-                            radius: parent.outerR
-                            color: parent.emptyColor
-                            clip: true
+                            width: headerBattery.bw
+                            height: headerBattery.bh
+                            radius: headerBattery.r
+                            color: headerBattery.emptyColor
+                            antialiasing: true
 
                             Rectangle {
                                 anchors.top: parent.top
                                 anchors.bottom: parent.bottom
                                 anchors.left: parent.left
+                                width: parent.width * (headerBattery.level / 100.0)
                                 radius: 0
-                                topLeftRadius: parent.parent.outerR
-                                bottomLeftRadius: parent.parent.outerR
-                                topRightRadius: parent.parent.roundedEnd ? parent.parent.outerR : 0
-                                bottomRightRadius: parent.parent.roundedEnd ? parent.parent.outerR : 0
-                                width: Math.max(parent.parent.outerR * 2, parent.width * (batteryCapacity / 100.0))
-                                color: parent.parent.bodyColor
+                                color: headerBattery.fillColor
 
                                 Behavior on width {
                                     NumberAnimation {
@@ -1292,47 +1297,49 @@ Item {
                                 }
                             }
 
-                            Row {
+                            Item {
+                                id: bolt
                                 visible: isCharging
                                 anchors.centerIn: parent
-                                spacing: 2
-                                z: 2
-                                Text {
-                                    text: batteryCapacity + ""
-                                    color: "black"
-                                    font.pixelSize: 12
-                                    font.family: textFontFamily
-                                    font.weight: Font.DemiBold
-                                    anchors.verticalCenter: parent.verticalCenter
+                                width: 14
+                                height: 14
+
+                                readonly property real outline: 1.6
+                                readonly property var offsets: [[-1, 0], [1, 0], [0, -1], [0, 1], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]
+
+                                Repeater {
+                                    model: bolt.offsets
+
+                                    delegate: Text {
+                                        required property var modelData
+                                        anchors.centerIn: parent
+                                        anchors.horizontalCenterOffset: modelData[0] * bolt.outline
+                                        anchors.verticalCenterOffset: modelData[1] * bolt.outline
+                                        text: "\uf0e7"
+                                        color: "#1c1c1e"
+                                        font.pixelSize: 13
+                                        font.family: iconFontFamily
+                                    }
                                 }
+
                                 Text {
+                                    anchors.centerIn: parent
                                     text: "\uf0e7"
-                                    color: "#242424"
-                                    font.pixelSize: 11
+                                    color: "white"
+                                    font.pixelSize: 13
                                     font.family: iconFontFamily
-                                    anchors.verticalCenter: parent.verticalCenter
                                 }
-                            }
-                            Text {
-                                visible: !isCharging
-                                anchors.centerIn: parent
-                                text: batteryCapacity + ""
-                                color: batteryCapacity <= 20 ? TideTheme.fg : "black"
-                                font.pixelSize: 13
-                                font.family: textFontFamily
-                                font.weight: batteryCapacity <= 20 ? Font.Bold : Font.DemiBold
-                                z: 2
                             }
                         }
 
                         Rectangle {
-                            width: parent.tipW
-                            height: parent.tipH
+                            width: 2
+                            height: 5
                             radius: 1
-                            color: batteryCapacity >= 100 ? parent.bodyColor : parent.emptyColor
                             anchors.left: headerBatteryBody.right
                             anchors.leftMargin: 1
                             anchors.verticalCenter: parent.verticalCenter
+                            color: headerBattery.level >= 100 ? headerBattery.fillColor : headerBattery.emptyColor
                             Behavior on color {
                                 ColorAnimation {
                                     duration: 300
@@ -1396,7 +1403,6 @@ Item {
                 }
             }
 
-            // battery: click cycles the TLP mode (Power Saver -> Balanced -> Performance)
             ControlTile {
                 visible: controlCenter.ctrlShown("battery")
                 x: controlCenter.ctrlX("battery")
