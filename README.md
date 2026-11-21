@@ -9,9 +9,9 @@ A small pill sits at the top of your screen and morphs into whatever you need: c
 
 ---
 
-## Showcase
-
+## 🎬 Showcase
 ](https://github.com/user-attachments/assets/e5482447-4237-48dc-b511-83404be3d4ea
+
 )
 | Control Center                                         | Settings                                       |
 | ------------------------------------------------------ | ---------------------------------------------- |
