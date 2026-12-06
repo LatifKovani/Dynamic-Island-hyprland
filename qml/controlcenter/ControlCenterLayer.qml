@@ -1430,7 +1430,7 @@ Item {
                 iconFontFamily: controlCenter.iconFontFamily
                 onClicked: {
                     controlCenter.closeRequested();
-                    Quickshell.execDetached(["hyprlock"]);
+                    Quickshell.execDetached(["qs", "ipc", "-p", "/usr/share/tide-island", "call", "tide", "lock"]);
                 }
             }
 

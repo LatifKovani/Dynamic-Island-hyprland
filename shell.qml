@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import IslandBackend
 import "qml/island"
+import "qml/lock"
 import "qml/settings"
 import "qml/theme"
 
@@ -28,6 +29,11 @@ Scope {
     Process {
         command: ["bash", shellRoot.clipboardHelperScriptPath, "watch"]
         running: true
+    }
+
+    // The session lock (replaces hyprlock).
+    LockScreen {
+        id: lockScreen
     }
 
     // One weather fetcher shared by every monitor's window.
@@ -105,6 +111,12 @@ Scope {
 
         function toggleSettings() {
             shellRoot.settingsOpen = !shellRoot.settingsOpen;
+        }
+
+        // Lock the session. Bind it, call it from hypridle, or run:
+        //   qs ipc -p /usr/share/tide-island call tide lock
+        function lock() {
+            lockScreen.lock();
         }
 
         function toggleAppLauncher() {

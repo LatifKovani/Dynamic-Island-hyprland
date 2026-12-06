@@ -111,7 +111,7 @@ Item {
     // Action processes
     Process {
         id: lockProcess
-        command: ["bash", "-c", "hyprlock"]
+        command: ["qs", "ipc", "-p", "/usr/share/tide-island", "call", "tide", "lock"]
     }
     Process {
         id: suspendProcess
