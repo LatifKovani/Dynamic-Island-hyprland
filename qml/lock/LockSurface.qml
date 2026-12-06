@@ -3,9 +3,10 @@ import QtQuick.Effects
 import Quickshell
 import "../theme"
 import "../settings"
+import IslandBackend
 
 // One lock screen per monitor:
-//   dimmed wallpaper, one huge liquid-glass clock, a small black Dynamic-Island pill with a padlock.
+//   dimmed wallpaper, one huge frosted-glass clock, a small black Dynamic-Island pill with a padlock.
 //   Nothing else is visible until you type: then a glass password field slides in.
 FocusScope {
     id: root
@@ -13,7 +14,8 @@ FocusScope {
     required property var context
     property string screenName: ""
 
-    readonly property var clockFonts: ["SF Pro Rounded", "SF Pro Display", "SF Pro", "Inter"]
+    // the clock needs a heavy rounded face; the first installed family wins
+    readonly property var clockFonts: ["SF Pro Rounded", "Nunito", "M PLUS Rounded 1c", "Varela Round", "SF Pro Display", "Inter"]
     readonly property var textFonts: ["SF Pro Text", "SF Pro Display", "SF Pro", "Inter"]
 
     // font.families is missing on older Qt, so pick the first installed family
@@ -174,60 +176,22 @@ FocusScope {
         }
     }
 
-    // ================= clock: liquid glass =================
-    // The same glyph is used as a mask for every layer: a magnified, blurred copy of the wallpaper
-    // (the glass body), a lit-from-above sheen with a moving glint, and bright inner rims on the
-    // edges that face the light, so the digits read as a thick pane of glass over the picture.
+    // ================= clock: frosted glass =================
+    // Flat on purpose: the glyph masks a blurred, light-grey tinted copy of the wallpaper, so the
+    // picture's colours bleed through softly. No edges, shadow or sheen, so nothing looks 3D.
     Item {
         id: glyphMask
         anchors.fill: parent
         visible: false
         layer.enabled: true
+        layer.smooth: true
+        layer.samples: 4
 
         Text {
             anchors.centerIn: parent
             text: root.timeText
             color: "white"
-            font.family: root.clockFont
-            font.pixelSize: root.clockPx
-            font.weight: Font.Black
-            font.letterSpacing: root.clockSpacing
-        }
-    }
-
-    // glyph nudged towards the lower right: "glyph minus this" is the rim facing the light
-    Item {
-        id: glyphShiftHi
-        anchors.fill: parent
-        visible: false
-        layer.enabled: true
-
-        Text {
-            anchors.centerIn: parent
-            anchors.horizontalCenterOffset: Math.max(2, root.clockPx * 0.011)
-            anchors.verticalCenterOffset: Math.max(2.4, root.clockPx * 0.013)
-            text: root.timeText
-            color: "white"
-            font.family: root.clockFont
-            font.pixelSize: root.clockPx
-            font.weight: Font.Black
-            font.letterSpacing: root.clockSpacing
-        }
-    }
-
-    // glyph nudged towards the upper left: the faint reflected rim on the far side
-    Item {
-        id: glyphShiftLo
-        anchors.fill: parent
-        visible: false
-        layer.enabled: true
-
-        Text {
-            anchors.centerIn: parent
-            anchors.horizontalCenterOffset: -Math.max(1.6, root.clockPx * 0.008)
-            anchors.verticalCenterOffset: -Math.max(2, root.clockPx * 0.01)
-            text: root.timeText
-            color: "white"
+            renderType: Text.QtRendering
             font.family: root.clockFont
             font.pixelSize: root.clockPx
             font.weight: Font.Black
@@ -241,50 +205,32 @@ FocusScope {
         anchors.fill: parent
         visible: false
         layer.enabled: true
+        layer.smooth: true
 
         ShaderEffectSource {
             anchors.fill: parent
             sourceItem: wall
+            smooth: true
             scale: 1.045
         }
     }
 
-    // light and glint, drawn once and masked by the glyph
-    Item {
-        id: sheenSrc
-        anchors.fill: parent
-        visible: false
-        layer.enabled: true
-
-        Rectangle {
-            x: 0
-            width: parent.width
-            y: root.height * 0.5 - root.clockPx * 0.5
-            height: root.clockPx
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.38) }
-                GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.12) }
-                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.02) }
-            }
-        }
-
-        Rectangle {
-            width: root.width * 0.14
-            height: root.height * 1.5
-            y: -root.height * 0.25
-            x: -width + (root.width + width * 2) * root.sweep
-            rotation: 18
-            opacity: Math.sin(root.sweep * Math.PI) * 0.9
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.0) }
-                GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.50) }
-                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.0) }
-            }
-        }
+    // base: the digits themselves in a flat frosted grey (crisp, smooth edges)
+    Text {
+        visible: root.wallReady
+        anchors.centerIn: parent
+        text: root.timeText
+        color: "#c4c1bc"
+        renderType: Text.QtRendering
+        font.family: root.clockFont
+        font.pixelSize: root.clockPx
+        font.weight: Font.Black
+        font.letterSpacing: root.clockSpacing
+        opacity: root.enter * (1 - root.leave) * 0.86
+        scale: clockGlass.scale
     }
 
-    // glass body
+    // wallpaper colours softly blurred and brightened inside the digits (pastel bleed-through)
     MultiEffect {
         id: clockGlass
         anchors.fill: parent
@@ -293,64 +239,13 @@ FocusScope {
         maskEnabled: true
         maskSource: glyphMask
         blurEnabled: true
-        blur: 0.55
-        blurMax: 40
-        brightness: 0.30
-        contrast: -0.12
-        saturation: 1.15
-        colorization: 0.34
-        colorizationColor: "#f2f2ee"
-        shadowEnabled: true
-        shadowColor: "black"
-        shadowOpacity: 0.42
-        shadowBlur: 1.0
-        shadowVerticalOffset: Math.round(root.clockPx * 0.045)
-        opacity: root.enter * (1 - root.leave) * 0.96
+        blur: 1.0
+        blurMax: 64
+        brightness: 0.38
+        contrast: -0.1
+        saturation: 1.5
+        opacity: root.enter * (1 - root.leave) * 0.55
         scale: (1.1 - 0.1 * root.enter) * (1 + 0.1 * root.leave)
-    }
-
-    MultiEffect {
-        anchors.fill: parent
-        visible: root.wallReady
-        source: sheenSrc
-        maskEnabled: true
-        maskSource: glyphMask
-        opacity: root.enter * (1 - root.leave)
-        scale: clockGlass.scale
-    }
-
-    // bright rim on the edges that face the light
-    MultiEffect {
-        anchors.fill: parent
-        visible: root.wallReady
-        source: glyphMask
-        maskEnabled: true
-        maskSource: glyphShiftHi
-        maskInverted: true
-        colorization: 1.0
-        colorizationColor: "white"
-        blurEnabled: true
-        blur: 0.04
-        blurMax: 8
-        opacity: root.enter * (1 - root.leave) * 0.85
-        scale: clockGlass.scale
-    }
-
-    // fainter reflected rim on the opposite edges
-    MultiEffect {
-        anchors.fill: parent
-        visible: root.wallReady
-        source: glyphMask
-        maskEnabled: true
-        maskSource: glyphShiftLo
-        maskInverted: true
-        colorization: 1.0
-        colorizationColor: "white"
-        blurEnabled: true
-        blur: 0.04
-        blurMax: 8
-        opacity: root.enter * (1 - root.leave) * 0.28
-        scale: clockGlass.scale
     }
 
     // plain fallback when there is no wallpaper to sample
@@ -373,9 +268,9 @@ FocusScope {
         readonly property color lockColor: Qt.tint(Qt.tint("#ffffff", Qt.rgba(TideTheme.green.r, TideTheme.green.g, TideTheme.green.b, root.expand * 0.9)), Qt.rgba(TideTheme.red.r, TideTheme.red.g, TideTheme.red.b, root.failTint * 0.9))
         readonly property real iconShow: Math.max(0, Math.min(1, (root.island - 0.45) * 2.2))
 
-        // grows out of a dot, overshoots, settles; then stretches for "Unlocked"
-        width: 16 + 54 * root.island + 56 * root.expand
-        height: 16 + 20 * Math.min(root.island, 1.0) + 2 * Math.max(0, root.island - 1) + 4 * root.expand
+        // grows out of a dot, overshoots, settles (88 x 34); then stretches for "Unlocked" (~150 wide)
+        width: 22 + 66 * root.island + 62 * root.expand
+        height: 16 + 18 * Math.min(root.island, 1.0) + 2 * Math.max(0, root.island - 1) + 3 * root.expand
         x: (root.width - width) / 2 + root.pillShake
         y: Math.round(root.height * 0.043) - 10 * root.leave
         radius: height / 2
@@ -399,59 +294,15 @@ FocusScope {
             spacing: 9 * root.expand
             opacity: pill.iconShow
 
-            Item {
+            // same glyphs as LockUnlockLayer.qml: \uF023 locked, \uf2fc unlocked
+            Text {
                 id: lockIcon
-                width: 17
-                height: 24
                 anchors.verticalCenter: parent.verticalCenter
-                scale: (0.82 + 0.18 * pill.iconShow) * (1 - 0.11 * root.squish)
-
-                // drawn at 2x and scaled down so the strokes stay crisp
-                Canvas {
-                    id: lockCanvas
-                    width: 40
-                    height: 56
-                    scale: 0.425
-                    transformOrigin: Item.TopLeft
-
-                    property real o: root.open
-                    property color col: pill.lockColor
-                    onOChanged: requestPaint()
-                    onColChanged: requestPaint()
-                    onWidthChanged: requestPaint()
-
-                    onPaint: {
-                        const ctx = getContext("2d");
-                        ctx.setTransform(1, 0, 0, 1, 0, 0);
-                        ctx.clearRect(0, 0, width, height);
-                        ctx.scale(2, 2);
-                        ctx.translate(2, 5);
-                        ctx.lineWidth = 2.2;
-                        ctx.lineCap = "round";
-                        ctx.lineJoin = "round";
-                        ctx.strokeStyle = col;
-                        ctx.fillStyle = col;
-
-                        // shackle: when open it lifts, the left leg comes free and it swings
-                        ctx.save();
-                        ctx.translate(12.4, 9.5);
-                        ctx.rotate(o * 12 * Math.PI / 180);
-                        ctx.translate(-12.4, -9.5);
-                        const ya = 5.2 - 2.8 * o;
-                        ctx.beginPath();
-                        ctx.moveTo(3.6, 9.5 - 5.0 * o);
-                        ctx.lineTo(3.6, ya);
-                        ctx.arc(8, ya, 4.4, Math.PI, 2 * Math.PI, false);
-                        ctx.lineTo(12.4, 9.5);
-                        ctx.stroke();
-                        ctx.restore();
-
-                        // body
-                        ctx.beginPath();
-                        ctx.roundedRect(0, 8.5, 16, 11.5, 3.4, 3.4);
-                        ctx.fill();
-                    }
-                }
+                text: root.expand > 0.05 ? "\uf2fc" : "\uF023"
+                font.family: UserConfig.iconFontFamily
+                font.pixelSize: 16
+                color: pill.lockColor
+                scale: (0.8 + 0.2 * pill.iconShow) * (1 - 0.12 * root.squish)
             }
 
             Text {
@@ -468,110 +319,79 @@ FocusScope {
         }
     }
 
-    // ================= password field (only while typing): liquid glass =================
+    // ================= password field (only while typing): macOS-style pill =================
+    property real bump: 0
+
+    Connections {
+        target: root.context
+        function onPasswordChanged() {
+            bumpAnim.restart();
+        }
+    }
+
+    SequentialAnimation {
+        id: bumpAnim
+        NumberAnimation { target: root; property: "bump"; to: 1; duration: 70; easing.type: Easing.OutQuad }
+        NumberAnimation { target: root; property: "bump"; to: 0; duration: 260; easing.type: Easing.OutBack; easing.overshoot: 3 }
+    }
+
     Item {
         id: field
-        width: 300
-        height: 52
+        width: 240
+        height: 38
         x: (root.width - width) / 2 + root.fieldShake
         y: Math.round(root.height * 0.5 + root.height * 0.14 + 70) + (1 - root.fieldProg) * 16
         opacity: root.fieldProg * (1 - root.leave)
-        scale: 0.9 + 0.1 * root.fieldProg
+        scale: (0.94 + 0.06 * root.fieldProg) * (1 + 0.025 * root.bump)
         visible: opacity > 0.01
 
-        // the wallpaper directly behind the field, so the glass blurs what is really there
-        ShaderEffectSource {
-            id: fieldSnap
-            width: field.width
-            height: field.height
-            visible: false
-            sourceItem: wall
-            sourceRect: Qt.rect(field.x, field.y, field.width, field.height)
-        }
-
         Rectangle {
-            id: fieldMask
             anchors.fill: parent
             radius: height / 2
-            visible: false
-            layer.enabled: true
+            color: Qt.rgba(1, 1, 1, 0.16 + 0.05 * root.bump)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.24)
         }
 
-        Rectangle {
-            id: fieldInset
-            anchors.fill: parent
-            anchors.margins: 1.2
-            radius: height / 2
-            visible: false
-            layer.enabled: true
-        }
-
-        Rectangle {
-            id: fieldRimSrc
-            anchors.fill: parent
-            radius: height / 2
-            visible: false
-            layer.enabled: true
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.75) }
-                GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.16) }
-                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.34) }
+        // placeholder: also the hint for the fingerprint reader
+        Text {
+            anchors.centerIn: parent
+            text: root.context.fingerprintAvailable ? "Touch ID or Enter Password" : "Enter Password"
+            color: Qt.rgba(1, 1, 1, 0.6)
+            font.family: root.textFont
+            font.pixelSize: 13
+            font.weight: Font.Medium
+            opacity: root.context.password.length === 0 ? 1 : 0
+            Behavior on opacity {
+                NumberAnimation { duration: 160 }
             }
-        }
-
-        MultiEffect {
-            anchors.fill: parent
-            source: fieldSnap
-            maskEnabled: true
-            maskSource: fieldMask
-            blurEnabled: true
-            blur: 0.8
-            blurMax: 40
-            brightness: 0.16
-            saturation: 1.2
-            colorization: 0.2
-            colorizationColor: "#ffffff"
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: height / 2
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.20) }
-                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.07) }
-            }
-        }
-
-        MultiEffect {
-            anchors.fill: parent
-            source: fieldRimSrc
-            maskEnabled: true
-            maskSource: fieldInset
-            maskInverted: true
         }
 
         Row {
             id: dots
             anchors.centerIn: parent
-            spacing: 9
+            spacing: 8
 
             Repeater {
                 model: Math.min(root.context.password.length, 18)
 
                 delegate: Rectangle {
-                    width: 10
-                    height: 10
-                    radius: 5
-                    color: "white"
-                    opacity: 0.96
+                    width: 9
+                    height: 9
+                    radius: 4.5
+                    color: "#ffffff"
                     scale: 0
+                    opacity: 0
 
-                    Component.onCompleted: scale = 1
+                    Component.onCompleted: {
+                        scale = 1;
+                        opacity = 1;
+                    }
                     Behavior on scale {
-                        NumberAnimation {
-                            duration: 200
-                            easing.type: Easing.OutBack
-                        }
+                        NumberAnimation { duration: 240; easing.type: Easing.OutBack; easing.overshoot: 2.6 }
+                    }
+                    Behavior on opacity {
+                        NumberAnimation { duration: 140 }
                     }
                 }
             }
@@ -579,16 +399,8 @@ FocusScope {
             SequentialAnimation on opacity {
                 running: root.context.verifying
                 loops: Animation.Infinite
-                NumberAnimation {
-                    to: 0.4
-                    duration: 450
-                    easing.type: Easing.InOutSine
-                }
-                NumberAnimation {
-                    to: 1
-                    duration: 450
-                    easing.type: Easing.InOutSine
-                }
+                NumberAnimation { to: 0.4; duration: 450; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 1; duration: 450; easing.type: Easing.InOutSine }
                 onRunningChanged: {
                     if (!running)
                         dots.opacity = 1;
